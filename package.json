@@ -1,0 +1,32 @@
+{
+  "name": "webwriter-companion-calculator",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Compact WebWriter calculator with three levels for classroom activities.",
+  "keywords": ["webwriter-widget", "widget-configurable", "widget-responsive", "widget-lang-de", "widget-lang-en", "calculator"],
+  "files": ["dist", "editing-config.json", "icon.svg"],
+  "exports": {
+    "./widgets/webwriter-companion-calculator.*": {
+      "source": "./src/webwriter-companion-calculator.ts",
+      "default": "./dist/widgets/webwriter-companion-calculator.*"
+    },
+    "./editing-config.json": "./editing-config.json",
+    "./icon": "./icon.svg"
+  },
+  "scripts": {
+    "build": "build && node scripts/minify.mjs",
+    "dev": "build dev",
+    "check": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@shoelace-style/shoelace": "2.20.1",
+    "@webwriter/lit": "3.4.0",
+    "lit": "3.3.3"
+  },
+  "devDependencies": {
+    "@webwriter/build": "1.15.0",
+    "esbuild": "0.25.12",
+    "typescript": "5.8.2"
+  }
+}

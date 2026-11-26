@@ -1,0 +1,8 @@
+{
+  ".": {
+    "label": {"_": "Calculator", "de": "Taschenrechner", "de-DE": "Taschenrechner"}
+  },
+  "./widgets/webwriter-companion-calculator": {
+    "label": {"_": "Calculator", "de": "Taschenrechner", "de-DE": "Taschenrechner"}
+  }
+}
