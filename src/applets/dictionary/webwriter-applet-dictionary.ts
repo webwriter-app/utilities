@@ -36,8 +36,15 @@ export class WebwriterAppletDictionary extends LitElementWw {
 		"sl-select": SlSelect, "sl-option": SlOption, "sl-tag": SlTag,
 	};
 	static styles = [appletFrame, fields, css`
-		:host { inline-size: 14rem; min-inline-size: min(11rem, 100%); resize: horizontal; }
-		.dictionary { flex: 1; min-inline-size: 0; display: grid; align-content: start; gap: 4px; padding: 5px; }
+		:host {
+			display: block;
+			inline-size: 13rem;
+			block-size: auto;
+			min-inline-size: min(11rem, 100%);
+			min-block-size: min-content;
+			resize: none;
+		}
+		.dictionary { min-inline-size: 0; display: grid; align-content: start; gap: 4px; padding: 5px; }
 		.languages, .lookup { display: grid; gap: 4px; align-items: end; }
 		.languages { grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); }
 		.lookup { grid-template-columns: minmax(0,1fr) auto; }

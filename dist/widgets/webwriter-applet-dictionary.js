@@ -2566,8 +2566,15 @@ var Da=Object.create,ve=Object.defineProperty,Ca=Object.getOwnPropertyDescriptor
 			<span class="sr-only" role="status">${this.results.length?this.text(`${this.results.length} Treffer`,this.results.length===1?"1 result":`${this.results.length} results`):o[this.status]}</span>
 			<div class="results">${this.results.length?this.renderResults():o[this.status]}</div>
 		</section>`}};X=Ia(Ar),_r=new WeakMap,$r=new WeakMap,ts=new WeakMap,es=new WeakMap,rs=new WeakMap,ss=new WeakMap,is=new WeakMap,as=new WeakMap,dt(X,4,"provider",Ja,I,_r),dt(X,4,"pairs",Ra,I,$r),dt(X,4,"from",Ua,I,ts),dt(X,4,"to",ja,I,es),dt(X,4,"term",Fa,I,rs),dt(X,4,"results",Pa,I,ss),dt(X,4,"status",wa,I,is),dt(X,4,"copyFeedback",La,I,as),I=dt(X,0,"WebwriterAppletDictionary",Ka,I),$t(I,"scopedElements",{"sl-badge":de,"sl-button":S,"sl-icon":D,"sl-icon-button":C,"sl-input":z,"sl-select":Z,"sl-option":A,"sl-tag":Vt}),$t(I,"styles",[lu,uu,R`
-		:host { inline-size: 14rem; min-inline-size: min(11rem, 100%); resize: horizontal; }
-		.dictionary { flex: 1; min-inline-size: 0; display: grid; align-content: start; gap: 4px; padding: 5px; }
+		:host {
+			display: block;
+			inline-size: 13rem;
+			block-size: auto;
+			min-inline-size: min(11rem, 100%);
+			min-block-size: min-content;
+			resize: none;
+		}
+		.dictionary { min-inline-size: 0; display: grid; align-content: start; gap: 4px; padding: 5px; }
 		.languages, .lookup { display: grid; gap: 4px; align-items: end; }
 		.languages { grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); }
 		.lookup { grid-template-columns: minmax(0,1fr) auto; }
