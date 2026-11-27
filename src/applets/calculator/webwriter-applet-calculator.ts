@@ -48,13 +48,19 @@ type Message = keyof typeof words.en;
 type Button = {
 	key: string;
 	face?: string;
+	icon?: string;
 	label?: Message;
 	tone?: "operator" | "utility" | "function" | "equals";
 };
 
+const backspaceIcon = "data:image/svg+xml," + encodeURIComponent(
+	'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">' +
+	'<path d="M6.2 3h7.3A1.5 1.5 0 0 1 15 4.5v7a1.5 1.5 0 0 1-1.5 1.5H6.2L1 8z"/><path d="m7.5 6 4 4m0-4-4 4"/></svg>'
+);
+
 const mainKeys: Button[] = [
 	{ key: "clear", face: "AC", label: "clear", tone: "utility" },
-	{ key: "backspace", face: "⌫", label: "backspace", tone: "utility" },
+	{ key: "backspace", icon: backspaceIcon, label: "backspace", tone: "utility" },
 	{ key: "%", label: "percent", tone: "utility" },
 	{ key: "/", face: "÷", label: "divide", tone: "operator" },
 	{ key: "7" }, { key: "8" }, { key: "9" }, { key: "*", face: "×", label: "multiply", tone: "operator" },
@@ -100,6 +106,8 @@ export class WebwriterAppletCalculator extends Settings(LitElementWw, {
 	static styles = [appletFrame, fields, css`
 		:host {
 			inline-size: 13rem;
+			block-size: 21.5rem;
+			resize: none;
 			min-inline-size: min(10rem, 100%);
 			min-block-size: 10rem;
 		}
@@ -196,6 +204,7 @@ export class WebwriterAppletCalculator extends Settings(LitElementWw, {
 			line-height: 1;
 			font-weight: 600;
 		}
+		.key sl-icon { display: block; font-size: 1rem; }
 		.key[data-key="0"] { grid-column: span 2; }
 		.operator::part(base), .utility::part(base), .function::part(base) {
 			background: #f4f8fa;
@@ -276,10 +285,11 @@ export class WebwriterAppletCalculator extends Settings(LitElementWw, {
 	private renderKey(button: Button) {
 		const face = button.face ?? (button.key === "." && this.german ? "," : button.key);
 		const label = button.label ? this.labels[button.label] : face;
+		const content = button.icon ? html`<sl-icon .src=${button.icon}></sl-icon>` : face;
 		return html`<sl-button class="key ${button.tone ?? (button.key.length > 1 ? "function" : "")}" data-key=${button.key}
 			type="button" size="small" variant=${button.tone === "equals" ? "primary" : "default"} title=${label}
 			@click=${(event: MouseEvent) => this.press(button.key, event)}>
-			${button.label ? html`<span aria-hidden="true">${face}</span><span class="sr-only">${label}</span>` : face}
+			${button.label ? html`<span aria-hidden="true">${content}</span><span class="sr-only">${label}</span>` : content}
 		</sl-button>`;
 	}
 

@@ -12,7 +12,7 @@ The teacher chooses the difficulty level in the widget settings. The document st
 | Extended | Adds parentheses, powers, square, square root, π, reciprocal and absolute value |
 | Scientific | Adds sine, cosine, tangent, logarithms, exponential functions and e, plus switching between degrees and radians |
 
-Drag the corner to resize the calculator. With the calculator focused, digits, visible operators, Enter, Backspace and Escape also work on the keyboard. German documents use a decimal comma. The calculator interprets `15 %` as `15 ÷ 100` and closes any open parentheses during calculation. It keeps results for the current session.
+The calculator starts at 13 × 21.5 rem and adapts to the size set in WebWriter. With the calculator focused, digits, visible operators, Enter, Backspace and Escape also work on the keyboard. German documents use a decimal comma. The calculator interprets `15 %` as `15 ÷ 100` and closes any open parentheses during calculation. It keeps results for the current session.
 
 Switch to **Convert** to change between units of length, area, volume, mass, time or temperature. Choose a quantity and units, then type a value. The result can be sent back to the calculator for the next calculation.
 
