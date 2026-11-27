@@ -8,6 +8,7 @@ import { css, html, nothing, type PropertyValues } from "lit";
 import { customElement, query, state } from "lit/decorators.js";
 import { emptyCalculation, enter, type Calculation } from "./calculator-input";
 import { formatResult, type AngleUnit } from "./calculator";
+import { appletFrame } from "../../shared/applet-frame";
 
 const levels = [
 	{ value: "basic", label: { _: "Basic", de: "Grundrechenarten", "de-DE": "Grundrechenarten" } },
@@ -73,8 +74,8 @@ const keyboardKeys: Record<string, string> = {
 const displayTokens: Record<string, string> = { pi: "π", sqrt: "√", pow10: "10^", inv: "1÷", "*": "×", "/": "÷", "-": "−" };
 
 /** A compact calculator whose teacher-selected level is stored with the document. */
-@customElement("webwriter-companion-calculator")
-export class WebwriterCompanionCalculator extends Settings(LitElementWw, {
+@customElement("webwriter-applet-calculator")
+export class WebwriterAppletCalculator extends Settings(LitElementWw, {
 	/** The operations available to readers. */
 	level: {
 		type: "select",
@@ -85,28 +86,11 @@ export class WebwriterCompanionCalculator extends Settings(LitElementWw, {
 }) {
 	static scopedElements = { "sl-button": SlButton, "sl-icon": SlIcon, "sl-spinner": SlSpinner };
 
-	static styles = css`
+	static styles = [appletFrame, css`
 		:host {
-			--calculator-border: var(--sl-color-neutral-300, #d6dae0);
-			--calculator-accent: #087db6;
-			--sl-color-primary-500: #2198d0;
-			--sl-color-primary-600: var(--calculator-accent);
-			--sl-color-primary-700: #076898;
-			display: flex;
-			box-sizing: border-box;
 			inline-size: 236px;
-			max-inline-size: 100%;
 			min-inline-size: min(166px, 100%);
 			min-block-size: 212px;
-			resize: both;
-			overflow: auto;
-			scrollbar-width: thin;
-			border: 1px solid var(--calculator-border);
-			border-radius: 6px;
-			box-shadow: 0 1px 4px #202e3d1c;
-			background: #f8f9fa;
-			color: var(--sl-color-neutral-900, #202835);
-			font: 0.875rem/1.25 system-ui, sans-serif;
 		}
 
 		.calculator {
@@ -120,7 +104,7 @@ export class WebwriterCompanionCalculator extends Settings(LitElementWw, {
 		}
 
 		.calculator:focus-visible {
-			outline: 2px solid var(--calculator-accent);
+			outline: 2px solid var(--applet-accent);
 			outline-offset: -2px;
 			border-radius: inherit;
 		}
@@ -132,7 +116,7 @@ export class WebwriterCompanionCalculator extends Settings(LitElementWw, {
 			min-inline-size: 0;
 			min-block-size: 52px;
 			padding: 4px 7px;
-			border: 1px solid var(--calculator-border);
+			border: 1px solid var(--applet-border);
 			border-radius: 5px;
 			background: #fff;
 			box-shadow: inset 0 1px 2px #202e3d0d;
@@ -201,15 +185,7 @@ export class WebwriterCompanionCalculator extends Settings(LitElementWw, {
 		.function::part(base) { font-size: .78rem; }
 		.key:not(.equals):hover::part(base) { background: #eaf4f9; border-color: #9bc8de; }
 		.key:active::part(base) { box-shadow: inset 0 1px 2px #202e3d24; }
-		.sr-only {
-			position: absolute;
-			inline-size: 1px;
-			block-size: 1px;
-			overflow: hidden;
-			clip-path: inset(50%);
-			white-space: nowrap;
-		}
-	`;
+	`];
 
 	@state() private accessor calculation: Calculation = emptyCalculation;
 	@state() private accessor angle: AngleUnit = "deg";

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const { outputFiles: [bundle] } = await build({
   stdin: {
-    contents: 'export * from "./src/calculator"; export * from "./src/calculator-input";',
+    contents: 'export * from "./src/applets/calculator/calculator"; export * from "./src/applets/calculator/calculator-input";',
     resolveDir: fileURLToPath(new URL('..', import.meta.url)),
   },
   bundle: true, format: 'esm', platform: 'node', write: false,

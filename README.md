@@ -1,6 +1,10 @@
-# WebWriter Calculator
+# WebWriter Applets
 
-A compact companion widget for worksheets. In the widget settings the teacher chooses the **difficulty level**. It is stored in the document and decides which functions are available.
+A package of compact helper widgets for WebWriter activities. Each applet can be inserted and configured separately.
+
+## Calculator
+
+The teacher chooses the difficulty level in the widget settings. The document stores the selection.
 
 | Level | Functions |
 | --- | --- |
@@ -8,7 +12,7 @@ A compact companion widget for worksheets. In the widget settings the teacher ch
 | Extended | Adds parentheses, powers, square, square root, π, reciprocal and absolute value |
 | Scientific | Adds sine, cosine, tangent, logarithms, exponential functions and e, plus switching between degrees and radians |
 
-The corner of the widget can be dragged in both directions. The keys work with mouse and touch. While the calculator has focus, digits, the visible operators, Enter, Backspace and Escape also work on the keyboard. In German documents the calculator shows a decimal comma. `15 %` means `15 ÷ 100`. When calculating, parentheses that are still open are closed. The entered expression stays visible in the display, and results are kept for the current session only.
+Drag the corner to resize the calculator. With the calculator focused, digits, visible operators, Enter, Backspace and Escape also work on the keyboard. German documents use a decimal comma. The calculator interprets `15 %` as `15 ÷ 100` and closes any open parentheses during calculation. It keeps results for the current session.
 
 ## Test locally in WebWriter
 
@@ -17,13 +21,21 @@ npm ci
 npm run dev
 ```
 
-Pick this folder in WebWriter as a local widget package and drag **Calculator** into the document. The build lands in `dist/widgets/`.
+Select this folder as a local widget package in WebWriter, then insert **Calculator** from **Applets**. The development build writes to `dist/widgets/`.
 
 ```sh
 npm run check
 npm test
 npm run build
 ```
+
+## Add an applet
+
+1. Create a directory under `src/applets/` for the applet. Define its own element with a `webwriter-applet-<name>` tag and keep its logic in that directory. Use `src/shared/applet-frame.ts` for the common resizable frame. Import the Shoelace theme in the widget entry if the applet uses Shoelace controls.
+2. In [package.json](package.json), add an export `./widgets/webwriter-applet-<name>.*`. Give it a `source` pointing to its entry file and a `default` pointing to `./dist/widgets/webwriter-applet-<name>.*`. Add its labels under `editingConfig` using the same export key without `.*`.
+3. Build the package and check the new applet in WebWriter. The build and minifier follow the widget exports. Restart the development build after adding an export.
+
+The package is `@webwriter/applets`. If a document uses the previous standalone calculator, replace it with **Calculator** from this package and reapply the difficulty setting.
 
 ## License
 
