@@ -1,27 +1,16 @@
 import { css } from "lit";
 
 export const fields = css`
-	label {
-		min-inline-size: 0;
-		display: grid;
-		gap: 3px;
-		color: var(--sl-color-neutral-700, #405163);
-		font-size: .75rem;
+	:host {
+		--sl-input-height-small: 1.9rem;
+		--sl-input-border-color: var(--applet-border);
+		--sl-input-label-color: var(--sl-color-neutral-700, #405163);
+		--sl-input-label-font-size-small: .75rem;
 	}
-	:is(input, select, textarea) {
-		box-sizing: border-box;
+	:is(sl-input, sl-select, sl-textarea) {
+		min-inline-size: 0;
 		inline-size: 100%;
-		min-inline-size: 0;
-		min-block-size: 1.9rem;
-		border: 1px solid var(--applet-border);
-		border-radius: 4px;
-		padding: 4px 6px;
-		background: white;
-		color: var(--sl-color-neutral-900, #202835);
-		font: inherit;
+		--sl-input-spacing-small: var(--sl-spacing-x-small);
 	}
-	:is(input, select, textarea):focus-visible {
-		outline: 2px solid var(--applet-accent);
-		outline-offset: 1px;
-	}
+	sl-select::part(display-input) { text-overflow: ellipsis; }
 `;

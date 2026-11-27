@@ -4,9 +4,13 @@ import SlButton from "@shoelace-style/shoelace/dist/components/button/button.com
 import SlButtonGroup from "@shoelace-style/shoelace/dist/components/button-group/button-group.component.js";
 import SlIcon from "@shoelace-style/shoelace/dist/components/icon/icon.component.js";
 import SlSpinner from "@shoelace-style/shoelace/dist/components/spinner/spinner.component.js";
+import SlInput from "@shoelace-style/shoelace/dist/components/input/input.component.js";
+import SlSelect from "@shoelace-style/shoelace/dist/components/select/select.component.js";
+import SlOption from "@shoelace-style/shoelace/dist/components/option/option.component.js";
 import "@shoelace-style/shoelace/dist/themes/light.css";
 import { css, html, nothing, type PropertyValues } from "lit";
 import { customElement, query, state } from "lit/decorators.js";
+import { repeat } from "lit/directives/repeat.js";
 import { emptyCalculation, enter, type Calculation } from "./calculator-input";
 import { formatResult, type AngleUnit } from "./calculator";
 import { fields } from "../../shared/fields";
@@ -87,7 +91,10 @@ export class WebwriterAppletCalculator extends Settings(LitElementWw, {
 		options: [...levels],
 	},
 }) {
-	static scopedElements = { "sl-button": SlButton, "sl-button-group": SlButtonGroup, "sl-icon": SlIcon, "sl-spinner": SlSpinner };
+	static scopedElements = {
+		"sl-button": SlButton, "sl-button-group": SlButtonGroup, "sl-icon": SlIcon, "sl-spinner": SlSpinner,
+		"sl-input": SlInput, "sl-select": SlSelect, "sl-option": SlOption,
+	};
 
 	static styles = [appletFrame, fields, css`
 		:host {
@@ -283,20 +290,22 @@ export class WebwriterAppletCalculator extends Settings(LitElementWw, {
 			: ["Length", "Area", "Volume", "Mass", "Time", "Temperature"];
 		const units = unitNames(this.quantity);
 		const value = convert(this.amount, this.quantity, this.from, this.to);
-		const options = (selected: string) => units.map(unit => html`<option value=${unit} ?selected=${unit === selected}>${unit}</option>`);
+		const options = repeat(units, unit => unit, unit => html`<sl-option value=${unit}>${unit}</sl-option>`);
 		return html`<section class="converter" aria-label=${de ? "Einheitenumrechner" : "Unit converter"}>
-			<label>${de ? "Größe" : "Quantity"} <select .value=${this.quantity} @change=${(e: Event) => {
-				this.quantity = (e.target as HTMLSelectElement).value as Quantity;
+			<sl-select size="small" hoist label=${de ? "Größe" : "Quantity"} .value=${this.quantity} @sl-change=${(e: Event) => {
+				this.quantity = (e.currentTarget as SlSelect).value as Quantity;
 				[this.from, this.to] = unitNames(this.quantity);
-			}}>${quantities.map((key, i) => html`<option value=${key} ?selected=${key === this.quantity}>${quantityLabels[i]}</option>`)}</select></label>
-			<label>${de ? "Wert" : "Value"} <input inputmode="decimal" .value=${this.amount} @input=${(e: Event) => {
-				this.amount = (e.target as HTMLInputElement).value;
-			}}></label>
+			}}>${quantities.map((key, i) => html`<sl-option value=${key}>${quantityLabels[i]}</sl-option>`)}</sl-select>
+			<sl-input size="small" label=${de ? "Wert" : "Value"} inputmode="decimal" .value=${this.amount} @sl-input=${(e: Event) => {
+				this.amount = (e.currentTarget as SlInput).value;
+			}}></sl-input>
 			<div class="unit-pair">
-				<label>${de ? "Von" : "From"} <select .value=${this.from} @change=${(e: Event) => this.from = (e.target as HTMLSelectElement).value}>${options(this.from)}</select></label>
+				<sl-select size="small" hoist label=${de ? "Von" : "From"} .value=${this.from}
+					@sl-change=${(e: Event) => this.from = (e.currentTarget as SlSelect).value as string}>${options}</sl-select>
 				<sl-button type="button" size="small" aria-label=${de ? "Einheiten tauschen" : "Swap units"}
 					@click=${() => { [this.from, this.to] = [this.to, this.from]; }}>⇄</sl-button>
-				<label>${de ? "Nach" : "To"} <select .value=${this.to} @change=${(e: Event) => this.to = (e.target as HTMLSelectElement).value}>${options(this.to)}</select></label>
+				<sl-select size="small" hoist label=${de ? "Nach" : "To"} .value=${this.to}
+					@sl-change=${(e: Event) => this.to = (e.currentTarget as SlSelect).value as string}>${options}</sl-select>
 			</div>
 			<output class="conversion-result" aria-live="polite">${value === undefined ? "—" : `${this.pretty(formatResult(value))} ${this.to}`}</output>
 			${value === undefined ? nothing : html`<sl-button type="button" size="small" @click=${() => {
