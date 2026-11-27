@@ -7,7 +7,7 @@
   "author": "Robin Kreft <robin.jonas.kreft@gmail.com>",
   "repository": "https://github.com/webwriter-app/calculator",
   "keywords": ["webwriter-widget", "widget-configurable", "widget-responsive", "widget-lang-de", "widget-lang-en", "applets"],
-  "files": ["dist", "icon.svg"],
+  "files": ["dist", "icon.svg", "DICTIONARY-SOURCES.md"],
   "exports": {
     "./widgets/webwriter-applet-calculator.*": {
       "source": "./src/applets/calculator/webwriter-applet-calculator.ts",
@@ -16,6 +16,10 @@
     "./widgets/webwriter-applet-notes.*": {
       "source": "./src/applets/notes/webwriter-applet-notes.ts",
       "default": "./dist/widgets/webwriter-applet-notes.*"
+    },
+    "./widgets/webwriter-applet-dictionary.*": {
+      "source": "./src/applets/dictionary/webwriter-applet-dictionary.ts",
+      "default": "./dist/widgets/webwriter-applet-dictionary.*"
     },
     "./icon": "./icon.svg"
   },
@@ -56,6 +60,13 @@
         "_": "Notes",
         "de": "Notizen",
         "de-DE": "Notizen"
+      }
+    },
+    "./widgets/webwriter-applet-dictionary": {
+      "label": {
+        "_": "Dictionary",
+        "de": "Wörterbuch",
+        "de-DE": "Wörterbuch"
       }
     }
   }

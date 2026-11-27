@@ -22,6 +22,10 @@ Open the pencil tab to show a side drawer. **Type** and **Pen** can be used in t
 
 Templates are stored in the authored document. Filled notes are personal to the reader's browser and saved locally when the widget has a document ID and storage is available. Otherwise, notes remain available during the current session.
 
+## Dictionary
+
+Choose a source and language pair, then enter a word and look it up. WikDict works offline for a compact German–English vocabulary in both directions. MyMemory and Apertium are optional online sources. Apertium lists the supported directions for the selected source language. [Dictionary data and attribution](DICTIONARY-SOURCES.md).
+
 ## Test locally in WebWriter
 
 ```sh
@@ -29,7 +33,7 @@ npm ci
 npm run dev
 ```
 
-Select this folder as a local widget package in WebWriter, then insert **Calculator** or **Notes** from **Applets**. The development build writes to `dist/widgets/`.
+Select this folder as a local widget package in WebWriter, then insert **Calculator**, **Notes** or **Dictionary** from **Applets**. The development build writes to `dist/widgets/`.
 
 ```sh
 npm run check
