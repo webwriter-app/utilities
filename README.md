@@ -1,26 +1,30 @@
-# Taschenrechner für WebWriter
+# WebWriter Calculator
 
-Ein kompaktes Begleit-Widget für Arbeitsblätter. Die Lehrkraft wählt in den Widget-Einstellungen die **Schwierigkeitsstufe**. Sie wird im Dokument gespeichert und bestimmt die sichtbaren Funktionen.
+A compact companion widget for worksheets. In the widget settings the teacher chooses the **difficulty level**. It is stored in the document and decides which functions are available.
 
-| Stufe | Funktionen |
+| Level | Functions |
 | --- | --- |
-| Grundrechenarten | Addition, Subtraktion, Multiplikation, Division und Prozent |
-| Erweitert | Zusätzlich Klammern, Potenzen, Quadrat, Quadratwurzel, π, Kehrwert und Betrag |
-| Wissenschaftlich | Zusätzlich Sinus, Kosinus, Tangens, Logarithmen, Exponentialfunktionen, e und Umschaltung zwischen Grad und Bogenmaß |
+| Basic | Addition, subtraction, multiplication, division and percent |
+| Extended | Adds parentheses, powers, square, square root, π, reciprocal and absolute value |
+| Scientific | Adds sine, cosine, tangent, logarithms, exponential functions and e, plus switching between degrees and radians |
 
-Die Ecke des Widgets lässt sich in der Breite und Höhe ziehen. Die Tasten funktionieren mit Maus und Touch. Bei fokussiertem Rechner funktionieren Ziffern, die sichtbaren Rechenoperatoren, Enter, Rücktaste und Escape auch auf der Tastatur. In deutschen Dokumenten zeigt der Rechner das Dezimalkomma an. `15 %` bedeutet `15 ÷ 100`. Beim Berechnen werden noch offene Klammern geschlossen. Der eingegebene Rechenweg bleibt in der Anzeige sichtbar, und Rechenergebnisse werden nur für die aktuelle Sitzung gehalten.
+The corner of the widget can be dragged in both directions. The keys work with mouse and touch. While the calculator has focus, digits, the visible operators, Enter, Backspace and Escape also work on the keyboard. In German documents the calculator shows a decimal comma. `15 %` means `15 ÷ 100`. When calculating, parentheses that are still open are closed. The entered expression stays visible in the display, and results are kept for the current session only.
 
-## Lokal in WebWriter testen
+## Test locally in WebWriter
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Den Projektordner in WebWriter als lokales Widget-Paket auswählen und **Taschenrechner** ins Dokument ziehen. Der Build liegt unter `dist/widgets/`.
+Pick this folder in WebWriter as a local widget package and drag **Calculator** into the document. The build lands in `dist/widgets/`.
 
 ```sh
 npm run check
 npm test
 npm run build
 ```
+
+## License
+
+MIT, see [LICENSE](LICENSE).
