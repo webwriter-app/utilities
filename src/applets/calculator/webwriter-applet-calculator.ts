@@ -1,6 +1,7 @@
 import { LitElementWw } from "@webwriter/lit";
 import { Settings } from "@webwriter/lit/settings";
 import SlButton from "@shoelace-style/shoelace/dist/components/button/button.component.js";
+import SlButtonGroup from "@shoelace-style/shoelace/dist/components/button-group/button-group.component.js";
 import SlIcon from "@shoelace-style/shoelace/dist/components/icon/icon.component.js";
 import SlSpinner from "@shoelace-style/shoelace/dist/components/spinner/spinner.component.js";
 import "@shoelace-style/shoelace/dist/themes/light.css";
@@ -8,6 +9,8 @@ import { css, html, nothing, type PropertyValues } from "lit";
 import { customElement, query, state } from "lit/decorators.js";
 import { emptyCalculation, enter, type Calculation } from "./calculator-input";
 import { formatResult, type AngleUnit } from "./calculator";
+import { fields } from "../../shared/fields";
+import { convert, quantities, unitNames, type Quantity } from "./units";
 import { appletFrame } from "../../shared/applet-frame";
 
 const levels = [
@@ -84,13 +87,23 @@ export class WebwriterAppletCalculator extends Settings(LitElementWw, {
 		options: [...levels],
 	},
 }) {
-	static scopedElements = { "sl-button": SlButton, "sl-icon": SlIcon, "sl-spinner": SlSpinner };
+	static scopedElements = { "sl-button": SlButton, "sl-button-group": SlButtonGroup, "sl-icon": SlIcon, "sl-spinner": SlSpinner };
 
-	static styles = [appletFrame, css`
+	static styles = [appletFrame, fields, css`
 		:host {
 			inline-size: 236px;
 			min-inline-size: min(166px, 100%);
 			min-block-size: 212px;
+		}
+
+		.applet { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; }
+		.mode { align-self: start; margin: 6px 7px 0; }
+		.converter { padding: 7px; display: grid; align-content: start; gap: 6px; }
+		.unit-pair { display: grid; grid-template-columns: 1fr auto 1fr; gap: 4px; align-items: end; }
+		.conversion-result {
+			box-sizing: border-box; min-width: 0; padding: 5px 7px; border-radius: 4px;
+			background: #fff; border: 1px solid var(--applet-border);
+			font: 1rem/1.35 ui-monospace, monospace; overflow-wrap: anywhere;
 		}
 
 		.calculator {
@@ -189,6 +202,12 @@ export class WebwriterAppletCalculator extends Settings(LitElementWw, {
 
 	@state() private accessor calculation: Calculation = emptyCalculation;
 	@state() private accessor angle: AngleUnit = "deg";
+	@state() private accessor mode: "calculate" | "convert" = "calculate";
+	@state() private accessor quantity: Quantity = "length";
+	@state() private accessor from = "cm";
+	@state() private accessor to = "m";
+	@state() private accessor amount = "";
+
 	@query(".calculator") private accessor surface: HTMLElement | null = null;
 
 	private get german() {
@@ -257,9 +276,54 @@ export class WebwriterAppletCalculator extends Settings(LitElementWw, {
 		</sl-button>`;
 	}
 
+
+	private renderConverter() {
+		const de = this.german;
+		const quantityLabels = de ? ["Länge", "Fläche", "Volumen", "Masse", "Zeit", "Temperatur"]
+			: ["Length", "Area", "Volume", "Mass", "Time", "Temperature"];
+		const units = unitNames(this.quantity);
+		const value = convert(this.amount, this.quantity, this.from, this.to);
+		const options = (selected: string) => units.map(unit => html`<option value=${unit} ?selected=${unit === selected}>${unit}</option>`);
+		return html`<section class="converter" aria-label=${de ? "Einheitenumrechner" : "Unit converter"}>
+			<label>${de ? "Größe" : "Quantity"} <select .value=${this.quantity} @change=${(e: Event) => {
+				this.quantity = (e.target as HTMLSelectElement).value as Quantity;
+				[this.from, this.to] = unitNames(this.quantity);
+			}}>${quantities.map((key, i) => html`<option value=${key} ?selected=${key === this.quantity}>${quantityLabels[i]}</option>`)}</select></label>
+			<label>${de ? "Wert" : "Value"} <input inputmode="decimal" .value=${this.amount} @input=${(e: Event) => {
+				this.amount = (e.target as HTMLInputElement).value;
+			}}></label>
+			<div class="unit-pair">
+				<label>${de ? "Von" : "From"} <select .value=${this.from} @change=${(e: Event) => this.from = (e.target as HTMLSelectElement).value}>${options(this.from)}</select></label>
+				<sl-button type="button" size="small" aria-label=${de ? "Einheiten tauschen" : "Swap units"}
+					@click=${() => { [this.from, this.to] = [this.to, this.from]; }}>⇄</sl-button>
+				<label>${de ? "Nach" : "To"} <select .value=${this.to} @change=${(e: Event) => this.to = (e.target as HTMLSelectElement).value}>${options(this.to)}</select></label>
+			</div>
+			<output class="conversion-result" aria-live="polite">${value === undefined ? "—" : `${this.pretty(formatResult(value))} ${this.to}`}</output>
+			${value === undefined ? nothing : html`<sl-button type="button" size="small" @click=${() => {
+				this.calculation = { expression: "", result: value };
+				this.mode = "calculate";
+				void this.updateComplete.then(() => this.surface?.focus({ preventScroll: true }));
+			}}>${de ? "Im Rechner verwenden" : "Use in calculator"}</sl-button>`}
+		</section>`;
+	}
+
 	protected override render() {
+		const modeButton = (mode: "calculate" | "convert", label: string) => html`
+			<sl-button type="button" size="small" variant=${this.mode === mode ? "primary" : "default"}
+				aria-pressed=${this.mode === mode} @click=${() => { this.mode = mode; }}>${label}</sl-button>`;
+		return html`<div class="applet" contenteditable="false" data-ww-capture-selection="false">
+			<sl-button-group class="mode" label=${this.german ? "Modus" : "Mode"}>
+				${modeButton("calculate", this.german ? "Rechnen" : "Calculate")}
+				${modeButton("convert", this.german ? "Umrechnen" : "Convert")}
+			</sl-button-group>
+			${this.mode === "calculate" ? this.renderCalculator() : this.renderConverter()}
+		</div>`;
+	}
+
+	private renderCalculator() {
+
 		const { expression, result, error } = this.calculation;
-		const earlier = error ? this.pretty(expression) : result === undefined ? "" : `${this.pretty(expression)} =`;
+		const earlier = error ? this.pretty(expression) : result === undefined || !expression ? "" : `${this.pretty(expression)} =`;
 		const shown = error ? this.labels[error] : this.pretty(result === undefined ? expression || "0" : formatResult(result));
 		const angleLabel = this.angle === "deg" ? this.labels.degrees : this.labels.radians;
 		return html`

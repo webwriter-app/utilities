@@ -14,6 +14,8 @@ The teacher chooses the difficulty level in the widget settings. The document st
 
 Drag the corner to resize the calculator. With the calculator focused, digits, visible operators, Enter, Backspace and Escape also work on the keyboard. German documents use a decimal comma. The calculator interprets `15 %` as `15 ÷ 100` and closes any open parentheses during calculation. It keeps results for the current session.
 
+Switch to **Convert** to change between units of length, area, volume, mass, time or temperature. Choose a quantity and units, then type a value. The result can be sent back to the calculator for the next calculation.
+
 ## Test locally in WebWriter
 
 ```sh
