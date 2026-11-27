@@ -4,6 +4,7 @@ export const notesStyles = css`
 	:host {
 		container-type: inline-size;
 		inline-size: 22rem;
+		resize: horizontal;
 		min-inline-size: min(12rem, 100%);
 		min-block-size: 7rem;
 	}
