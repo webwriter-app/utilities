@@ -7,13 +7,14 @@ import SlSpinner from "@shoelace-style/shoelace/dist/components/spinner/spinner.
 import SlInput from "@shoelace-style/shoelace/dist/components/input/input.component.js";
 import SlSelect from "@shoelace-style/shoelace/dist/components/select/select.component.js";
 import SlOption from "@shoelace-style/shoelace/dist/components/option/option.component.js";
+import SlTag from "@shoelace-style/shoelace/dist/components/tag/tag.component.js";
 import "@shoelace-style/shoelace/dist/themes/light.css";
 import { css, html, nothing, type PropertyValues } from "lit";
 import { customElement, query, state } from "lit/decorators.js";
 import { repeat } from "lit/directives/repeat.js";
 import { emptyCalculation, enter, type Calculation } from "./calculator-input";
 import { formatResult, type AngleUnit } from "./calculator";
-import { fields } from "../../shared/fields";
+import { fieldLabel, fields } from "../../shared/fields";
 import { convert, quantities, unitNames, type Quantity } from "./units";
 import { appletFrame } from "../../shared/applet-frame";
 
@@ -93,7 +94,7 @@ export class WebwriterAppletCalculator extends Settings(LitElementWw, {
 }) {
 	static scopedElements = {
 		"sl-button": SlButton, "sl-button-group": SlButtonGroup, "sl-icon": SlIcon, "sl-spinner": SlSpinner,
-		"sl-input": SlInput, "sl-select": SlSelect, "sl-option": SlOption,
+		"sl-input": SlInput, "sl-select": SlSelect, "sl-option": SlOption, "sl-tag": SlTag,
 	};
 
 	static styles = [appletFrame, fields, css`
@@ -292,20 +293,26 @@ export class WebwriterAppletCalculator extends Settings(LitElementWw, {
 		const value = convert(this.amount, this.quantity, this.from, this.to);
 		const options = repeat(units, unit => unit, unit => html`<sl-option value=${unit}>${unit}</sl-option>`);
 		return html`<section class="converter" aria-label=${de ? "Einheitenumrechner" : "Unit converter"}>
-			<sl-select size="small" hoist label=${de ? "Größe" : "Quantity"} .value=${this.quantity} @sl-change=${(e: Event) => {
+			<sl-select size="small" hoist .value=${this.quantity} @sl-change=${(e: Event) => {
 				this.quantity = (e.currentTarget as SlSelect).value as Quantity;
 				[this.from, this.to] = unitNames(this.quantity);
-			}}>${quantities.map((key, i) => html`<sl-option value=${key}>${quantityLabels[i]}</sl-option>`)}</sl-select>
-			<sl-input size="small" label=${de ? "Wert" : "Value"} inputmode="decimal" .value=${this.amount} @sl-input=${(e: Event) => {
+			}}>
+				${fieldLabel(de ? "Größe" : "Quantity")}
+				${quantities.map((key, i) => html`<sl-option value=${key}>${quantityLabels[i]}</sl-option>`)}</sl-select>
+			<sl-input size="small" inputmode="decimal" .value=${this.amount} @sl-input=${(e: Event) => {
 				this.amount = (e.currentTarget as SlInput).value;
-			}}></sl-input>
+			}}>
+				${fieldLabel(de ? "Wert" : "Value")}
+			</sl-input>
 			<div class="unit-pair">
-				<sl-select size="small" hoist label=${de ? "Von" : "From"} .value=${this.from}
-					@sl-change=${(e: Event) => this.from = (e.currentTarget as SlSelect).value as string}>${options}</sl-select>
+				<sl-select size="small" hoist .value=${this.from}
+					@sl-change=${(e: Event) => this.from = (e.currentTarget as SlSelect).value as string}>
+					${fieldLabel(de ? "Von" : "From")}${options}</sl-select>
 				<sl-button type="button" size="small" aria-label=${de ? "Einheiten tauschen" : "Swap units"}
 					@click=${() => { [this.from, this.to] = [this.to, this.from]; }}>⇄</sl-button>
-				<sl-select size="small" hoist label=${de ? "Nach" : "To"} .value=${this.to}
-					@sl-change=${(e: Event) => this.to = (e.currentTarget as SlSelect).value as string}>${options}</sl-select>
+				<sl-select size="small" hoist .value=${this.to}
+					@sl-change=${(e: Event) => this.to = (e.currentTarget as SlSelect).value as string}>
+					${fieldLabel(de ? "Nach" : "To")}${options}</sl-select>
 			</div>
 			<output class="conversion-result" aria-live="polite">${value === undefined ? "—" : `${this.pretty(formatResult(value))} ${this.to}`}</output>
 			${value === undefined ? nothing : html`<sl-button type="button" size="small" @click=${() => {

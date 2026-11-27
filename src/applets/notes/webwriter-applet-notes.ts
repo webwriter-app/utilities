@@ -11,7 +11,7 @@ import { customElement, property, state } from "lit/decorators.js";
 import { live } from "lit/directives/live.js";
 import { repeat } from "lit/directives/repeat.js";
 import { appletFrame } from "../../shared/applet-frame";
-import { fields } from "../../shared/fields";
+import { fieldLabel, fields } from "../../shared/fields";
 import { notesStyles } from "./notes.styles";
 import { presetOptions, presets, resolveSections, type NoteSection } from "./templates";
 
@@ -139,7 +139,7 @@ export class WebwriterAppletNotes extends Settings(LitElementWw, {
 		const columns = section.columns ?? [];
 		if (!columns.length) return nothing;
 		return html`<div class="table-wrap"><table aria-label=${section.title}>
-			<thead><tr>${columns.map(column => html`<th scope="col">${column}</th>`)}</tr></thead>
+			<thead><tr>${columns.map(column => html`<th scope="col"><sl-tag class="heading-tag" size="small" variant="neutral">${column}</sl-tag></th>`)}</tr></thead>
 			<tbody>${rows.map((row, i) => html`<tr>${columns.map((column, j) => html`<td>
 				<sl-input size="small" label=${`${column}, ${i + 1}`} .value=${live(row[j] ?? "")}
 					@sl-input=${(e: Event) => {
@@ -157,7 +157,7 @@ export class WebwriterAppletNotes extends Settings(LitElementWw, {
 		return html`<div class="ink-area">
 			${columns.length ? html`<div class="ink-headers"
 				style=${`grid-template-columns: repeat(${columns.length}, minmax(0, 1fr))`}>
-				${columns.map(column => html`<span>${column}</span>`)}
+				${columns.map(column => html`<span><sl-tag class="heading-tag" size="small" variant="neutral">${column}</sl-tag></span>`)}
 			</div>` : nothing}
 			<svg class="ink" viewBox=${`0 0 ${inkWidth} ${inkHeight}`} preserveAspectRatio="none" role="img"
 				aria-label=${`${this.text("Handschrift", "Handwriting")}: ${section.title}`}
@@ -183,7 +183,7 @@ export class WebwriterAppletNotes extends Settings(LitElementWw, {
 	private renderSection(section: NoteSection) {
 		const note = this.draft[section.id] ?? emptyNote;
 		return html`<section class="note">
-			<h3><sl-tag size="small" variant="neutral">${section.title}</sl-tag></h3>
+			<h3><sl-tag class="heading-tag" size="small" variant="neutral">${section.title}</sl-tag></h3>
 			${section.prompt ? html`<p class="prompt">${section.prompt}</p>` : nothing}
 			${this.ink ? this.renderInk(section, note.strokes) : html`<sl-textarea size="small" rows="2" label=${section.title} .value=${live(note.text)}
 				@sl-input=${(e: Event) => this.write(section.id, { text: (e.currentTarget as SlTextarea).value })}></sl-textarea>
@@ -204,13 +204,19 @@ export class WebwriterAppletNotes extends Settings(LitElementWw, {
 	private renderTemplateEditor() {
 		return html`
 			${repeat(this.layoutDraft, section => section.id, (section, i) => html`<section class="note">
-				<sl-input size="small" label=${this.text("Überschrift", "Heading")} .value=${live(section.title)} @sl-input=${(e: Event) =>
-					this.updateLayout(section.id, { title: (e.currentTarget as SlInput).value })}></sl-input>
-				<sl-input size="small" label=${this.text("Leitfrage", "Prompt")} .value=${live(section.prompt ?? "")} @sl-input=${(e: Event) =>
-					this.updateLayout(section.id, { prompt: (e.currentTarget as SlInput).value })}></sl-input>
-				<sl-input size="small" label=${this.text("Tabellenspalten (mit | trennen)", "Table columns (separate with |)")}
+				<sl-input size="small" .value=${live(section.title)} @sl-input=${(e: Event) =>
+					this.updateLayout(section.id, { title: (e.currentTarget as SlInput).value })}>
+					${fieldLabel(this.text("Überschrift", "Heading"))}
+				</sl-input>
+				<sl-input size="small" .value=${live(section.prompt ?? "")} @sl-input=${(e: Event) =>
+					this.updateLayout(section.id, { prompt: (e.currentTarget as SlInput).value })}>
+					${fieldLabel(this.text("Leitfrage", "Prompt"))}
+				</sl-input>
+				<sl-input size="small"
 					.value=${(section.columns ?? []).join(" | ")} @sl-change=${(e: Event) =>
-						this.updateLayout(section.id, { columns: (e.currentTarget as SlInput).value.split("|").map(x => x.trim()).filter(Boolean) })}></sl-input>
+						this.updateLayout(section.id, { columns: (e.currentTarget as SlInput).value.split("|").map(x => x.trim()).filter(Boolean) })}>
+					${fieldLabel(this.text("Tabellenspalten (mit | trennen)", "Table columns (separate with |)"))}
+				</sl-input>
 				<div class="row-actions">
 					<sl-button size="small" type="button" aria-label=${this.text("Nach oben", "Move up")} ?disabled=${i === 0}
 						@click=${() => this.moveSection(i, -1)}>↑</sl-button>
@@ -236,7 +242,7 @@ export class WebwriterAppletNotes extends Settings(LitElementWw, {
 		const title = (presets[this.template] ?? presets.free).name[this.locale === "de" ? 0 : 1];
 		return html`<section class="notes" aria-labelledby="notes-title" contenteditable="false" data-ww-capture-selection="false">
 			<header class="toolbar">
-				<h2 id="notes-title"><sl-tag size="small" variant="primary">${title}</sl-tag></h2>
+				<h2 id="notes-title"><sl-tag class="heading-tag" size="small" variant="primary">${title}</sl-tag></h2>
 				${this.configuring ? nothing : html`<sl-button-group label=${this.text("Eingabe", "Input mode")}>
 					<sl-button size="small" type="button" variant=${this.ink ? "default" : "primary"} aria-pressed=${!this.ink}
 						@click=${() => { this.drawings.clear(); this.ink = false; }}>${this.text("Tippen", "Type")}</sl-button>

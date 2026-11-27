@@ -2,6 +2,7 @@ import { LitElementWw } from "@webwriter/lit";
 import SlBadge from "@shoelace-style/shoelace/dist/components/badge/badge.component.js";
 import SlButton from "@shoelace-style/shoelace/dist/components/button/button.component.js";
 import SlIcon from "@shoelace-style/shoelace/dist/components/icon/icon.component.js";
+import SlIconButton from "@shoelace-style/shoelace/dist/components/icon-button/icon-button.component.js";
 import SlInput from "@shoelace-style/shoelace/dist/components/input/input.component.js";
 import SlSelect from "@shoelace-style/shoelace/dist/components/select/select.component.js";
 import SlOption from "@shoelace-style/shoelace/dist/components/option/option.component.js";
@@ -11,23 +12,27 @@ import { css, html, nothing } from "lit";
 import { customElement, state } from "lit/decorators.js";
 import { repeat } from "lit/directives/repeat.js";
 import { appletFrame } from "../../shared/applet-frame";
-import { fields } from "../../shared/fields";
+import { fieldLabel, fields } from "../../shared/fields";
 import { apertiumPairs, lookup, myMemoryPairs, offlinePairs, type Language, type Pair, type Provider } from "./providers";
 
 const providerNames: Record<Provider, string> = {
-	wikdict: "WikDict · offline", mymemory: "MyMemory · online", apertium: "Apertium · online",
+	wikdict: "WikDict", mymemory: "MyMemory", apertium: "Apertium",
 };
 const sourceLinks: Record<Provider, string> = {
 	wikdict: "https://www.wikdict.com/page/about",
 	mymemory: "https://mymemory.translated.net/",
 	apertium: "https://www.apertium.org/",
 };
+const infoIcon = "data:image/svg+xml," + encodeURIComponent(
+	'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor">' +
+	'<circle cx="8" cy="8" r="6.5"/><path d="M8 7.1v4.1" stroke-linecap="round"/><circle cx="8" cy="4.9" r=".65" fill="currentColor" stroke="none"/></svg>'
+);
 type Status = "idle" | "loading" | "empty" | "unavailable";
 
 @customElement("webwriter-applet-dictionary")
 export class WebwriterAppletDictionary extends LitElementWw {
 	static scopedElements = {
-		"sl-badge": SlBadge, "sl-button": SlButton, "sl-icon": SlIcon, "sl-input": SlInput,
+		"sl-badge": SlBadge, "sl-button": SlButton, "sl-icon": SlIcon, "sl-icon-button": SlIconButton, "sl-input": SlInput,
 		"sl-select": SlSelect, "sl-option": SlOption, "sl-tag": SlTag,
 	};
 	static styles = [appletFrame, fields, css`
@@ -68,8 +73,9 @@ export class WebwriterAppletDictionary extends LitElementWw {
 		.result sl-icon { flex: none; font-size: .8rem; }
 		.result:hover sl-tag::part(base) { border-color: var(--applet-accent); }
 		.result-info { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
-		.results a { text-decoration: none; }
-		.results a:hover sl-tag::part(base) { border-color: var(--applet-accent); }
+		.source-credit { display: inline-flex; align-items: center; gap: 2px; font-size: .72rem; }
+		.source-credit sl-icon-button { font-size: .76rem; }
+		.source-credit sl-icon-button::part(base) { padding: 2px; }
 	`];
 
 	@state() private accessor provider: Provider = "wikdict";
@@ -188,6 +194,9 @@ export class WebwriterAppletDictionary extends LitElementWw {
 	private renderResults() {
 		const feedback = this.copyFeedback;
 		const copyLabel = this.text("Kopieren", "Copy");
+		const sourceLabel = this.provider === "wikdict"
+			? this.text("WikDict: Quelle und Lizenz (CC BY-SA 4.0)", "WikDict: source and license (CC BY-SA 4.0)")
+			: this.text(`Infos zu ${providerNames[this.provider]}`, `About ${providerNames[this.provider]}`);
 		return html`
 			<ul>
 				${this.results.map(result => {
@@ -204,10 +213,12 @@ export class WebwriterAppletDictionary extends LitElementWw {
 				})}
 			</ul>
 			<div class="result-info">
-				<a href=${sourceLinks[this.provider]} rel="noopener noreferrer" target="_blank">
-					<sl-tag size="small" variant="neutral">${this.provider === "wikdict" ? "WikDict · CC BY-SA" : providerNames[this.provider]}</sl-tag>
-				</a>
-				<span role="status">${feedback ? html`<sl-badge pill variant=${feedback.copied ? "success" : "warning"}>
+				<span class="source-credit">
+					${providerNames[this.provider]}
+					<sl-icon-button .src=${infoIcon} href=${sourceLinks[this.provider]} target="_blank"
+						label=${sourceLabel} title=${sourceLabel}></sl-icon-button>
+				</span>
+				<span role="status">${feedback ? html`<sl-badge size="small" pill variant=${feedback.copied ? "success" : "warning"}>
 					${feedback.copied ? this.text("Kopiert", "Copied") : this.text("Kopieren nicht möglich", "Could not copy")}
 				</sl-badge>` : nothing}</span>
 			</div>`;
@@ -227,23 +238,26 @@ export class WebwriterAppletDictionary extends LitElementWw {
 		};
 		return html`<section class="dictionary" contenteditable="false" data-ww-capture-selection="false"
 			aria-label=${this.text("Wörterbuch", "Dictionary")}>
-			<sl-select size="small" hoist label=${this.text("Quelle", "Source")} .value=${this.provider} @sl-change=${(e: Event) =>
+			<sl-select size="small" hoist .value=${this.provider} @sl-change=${(e: Event) =>
 				this.changeProvider((e.currentTarget as SlSelect).value as Provider)}>
-				${(Object.keys(providerNames) as Provider[]).map(provider => html`<sl-option value=${provider}>${providerNames[provider]}</sl-option>`)}
+				${fieldLabel(this.text("Quelle", "Source"))}
+				${(Object.keys(providerNames) as Provider[]).map(provider => html`<sl-option value=${provider}>
+					${providerNames[provider]} · ${provider === "wikdict" ? "offline" : "online"}
+				</sl-option>`)}
 			</sl-select>
 			<div class="languages">
-				<sl-select size="small" hoist label=${this.text("Von", "From")} .value=${this.from} ?disabled=${!froms.length}
+				<sl-select size="small" hoist .value=${this.from} ?disabled=${!froms.length}
 					@sl-change=${(e: Event) => { this.from = (e.currentTarget as SlSelect).value as Language; this.selectPair(); this.resetLookup(); }}>
-					${options(froms)}</sl-select>
+					${fieldLabel(this.text("Von", "From"))}${options(froms)}</sl-select>
 				<sl-button size="small" type="button" aria-label=${this.text("Sprachen tauschen", "Swap languages")}
 					?disabled=${!this.pairs.some(([from, to]) => from === this.to && to === this.from)}
 					@click=${() => { [this.from, this.to] = [this.to, this.from]; this.resetLookup(); }}>⇄</sl-button>
-				<sl-select size="small" hoist label=${this.text("Nach", "To")} .value=${this.to} ?disabled=${!tos.length}
+				<sl-select size="small" hoist .value=${this.to} ?disabled=${!tos.length}
 					@sl-change=${(e: Event) => { this.to = (e.currentTarget as SlSelect).value as Language; this.resetLookup(); }}>
-					${options(tos)}</sl-select>
+					${fieldLabel(this.text("Nach", "To"))}${options(tos)}</sl-select>
 			</div>
 			<div class="lookup">
-				<sl-input size="small" label=${this.text("Begriff", "Word")} type="search" maxlength="80" .value=${this.term}
+				<sl-input size="small" type="search" maxlength="80" .value=${this.term}
 					@sl-input=${(e: Event) => {
 						this.term = (e.currentTarget as SlInput).value;
 						if (this.pairs.length) this.resetLookup();
@@ -253,7 +267,9 @@ export class WebwriterAppletDictionary extends LitElementWw {
 							e.stopPropagation();
 							void this.search();
 						}
-					}}></sl-input>
+					}}>
+					${fieldLabel(this.text("Begriff", "Word"))}
+				</sl-input>
 				<sl-button size="small" type="button" variant="primary" @click=${() => this.search()} ?disabled=${!this.term.trim() || !this.pairs.length}
 					>${this.text("Suchen", "Look up")}</sl-button>
 			</div>
