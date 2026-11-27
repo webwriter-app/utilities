@@ -24,7 +24,7 @@ Templates are stored in the authored document. Filled notes are personal to the 
 
 ## Dictionary
 
-Choose a source and language pair, then enter a word and look it up. WikDict works offline for a compact German–English vocabulary in both directions. MyMemory and Apertium are optional online sources. Apertium lists the supported directions for the selected source language. [Dictionary data and attribution](DICTIONARY-SOURCES.md).
+Choose a source and language pair, then enter a word and look it up. Select a result to copy it to the clipboard. WikDict works offline for a compact German–English vocabulary in both directions. MyMemory and Apertium are optional online sources. Apertium lists the supported directions for the selected source language. [Dictionary data and attribution](DICTIONARY-SOURCES.md).
 
 ## Test locally in WebWriter
 

@@ -1,8 +1,11 @@
 import { LitElementWw } from "@webwriter/lit";
+import SlBadge from "@shoelace-style/shoelace/dist/components/badge/badge.component.js";
 import SlButton from "@shoelace-style/shoelace/dist/components/button/button.component.js";
+import SlIcon from "@shoelace-style/shoelace/dist/components/icon/icon.component.js";
 import SlInput from "@shoelace-style/shoelace/dist/components/input/input.component.js";
 import SlSelect from "@shoelace-style/shoelace/dist/components/select/select.component.js";
 import SlOption from "@shoelace-style/shoelace/dist/components/option/option.component.js";
+import SlTag from "@shoelace-style/shoelace/dist/components/tag/tag.component.js";
 import "@shoelace-style/shoelace/dist/themes/light.css";
 import { css, html, nothing } from "lit";
 import { customElement, state } from "lit/decorators.js";
@@ -24,7 +27,8 @@ type Status = "idle" | "loading" | "empty" | "unavailable";
 @customElement("webwriter-applet-dictionary")
 export class WebwriterAppletDictionary extends LitElementWw {
 	static scopedElements = {
-		"sl-button": SlButton, "sl-input": SlInput, "sl-select": SlSelect, "sl-option": SlOption,
+		"sl-badge": SlBadge, "sl-button": SlButton, "sl-icon": SlIcon, "sl-input": SlInput,
+		"sl-select": SlSelect, "sl-option": SlOption, "sl-tag": SlTag,
 	};
 	static styles = [appletFrame, fields, css`
 		:host { inline-size: 275px; min-inline-size: min(175px, 100%); }
@@ -32,10 +36,40 @@ export class WebwriterAppletDictionary extends LitElementWw {
 		.languages, .lookup { display: grid; gap: 5px; align-items: end; }
 		.languages { grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); }
 		.lookup { grid-template-columns: minmax(0,1fr) auto; }
-		.results ol { margin: 0; padding-inline-start: 1.35rem; }
-		.results li { overflow-wrap: anywhere; }
-		.results { color: #405163; }
-		.results a { color: #08618f; font-size: .75rem; }
+		.results { min-inline-size: 0; color: #405163; }
+		.results ul {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 4px;
+			list-style: none;
+			margin: 0;
+			padding: 6px 0;
+			border-block-start: 1px solid var(--applet-border);
+		}
+		.results li, .result, .result sl-tag { max-inline-size: 100%; min-inline-size: 0; }
+		.result::part(base) {
+			min-block-size: 0;
+			block-size: auto;
+			border: 0;
+			border-radius: 4px;
+			background: transparent;
+			padding: 0;
+		}
+		.result::part(label) { padding: 0; min-inline-size: 0; }
+		.result sl-tag::part(base) {
+			block-size: auto;
+			min-block-size: 1.45rem;
+			padding: 2px 5px;
+			white-space: normal;
+			text-align: start;
+		}
+		.result sl-tag::part(content) { display: flex; align-items: center; gap: 5px; min-inline-size: 0; }
+		.result span { overflow-wrap: anywhere; }
+		.result sl-icon { flex: none; font-size: .8rem; }
+		.result:hover sl-tag::part(base) { border-color: var(--applet-accent); }
+		.result-info { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+		.results a { text-decoration: none; }
+		.results a:hover sl-tag::part(base) { border-color: var(--applet-accent); }
 	`];
 
 	@state() private accessor provider: Provider = "wikdict";
@@ -45,8 +79,10 @@ export class WebwriterAppletDictionary extends LitElementWw {
 	@state() private accessor term = "";
 	@state() private accessor results: string[] = [];
 	@state() private accessor status: Status = "idle";
+	@state() private accessor copyFeedback: { value: string; copied: boolean } | undefined = undefined;
 	private requestController?: AbortController;
 	private sourceChange = 0;
+	private copyRequest = 0;
 
 	private get locale() { return this.lang.toLowerCase().startsWith("de") ? "de" : "en"; }
 	private text(de: string, en: string) { return this.locale === "de" ? de : en; }
@@ -65,6 +101,8 @@ export class WebwriterAppletDictionary extends LitElementWw {
 		this.requestController = undefined;
 		this.results = [];
 		this.status = "idle";
+		this.copyRequest++;
+		this.copyFeedback = undefined;
 	}
 
 	private async changeProvider(provider: Provider) {
@@ -112,6 +150,69 @@ export class WebwriterAppletDictionary extends LitElementWw {
 		}
 	}
 
+	private async copyResult(value: string) {
+		const request = ++this.copyRequest;
+		const clipboard = this.ownerDocument.defaultView?.navigator.clipboard;
+		let copied = false;
+		if (clipboard) {
+			try {
+				await clipboard.writeText(value);
+				copied = true;
+			} catch { /* Some embedding contexts only allow copying a selection. */ }
+		}
+		if (request !== this.copyRequest) return;
+		this.copyFeedback = { value, copied: copied || this.copySelection(value) };
+	}
+
+	private copySelection(value: string) {
+		const doc = this.ownerDocument;
+		const focus = this.shadowRoot?.activeElement as HTMLElement | null;
+		const field = doc.createElement("textarea");
+		field.value = value;
+		field.readOnly = true;
+		field.tabIndex = -1;
+		field.style.cssText = "position:fixed;inset:0 auto auto 0;opacity:0;pointer-events:none";
+		this.renderRoot.append(field);
+		try {
+			field.focus({ preventScroll: true });
+			field.select();
+			return doc.execCommand("copy");
+		} catch {
+			return false;
+		} finally {
+			field.remove();
+			focus?.focus({ preventScroll: true });
+		}
+	}
+
+	private renderResults() {
+		const feedback = this.copyFeedback;
+		const copyLabel = this.text("Kopieren", "Copy");
+		return html`
+			<ul>
+				${this.results.map(result => {
+					const copied = feedback?.copied && feedback.value === result;
+					return html`<li>
+						<sl-button class="result" type="button" size="small" title=${copyLabel} aria-label=${`${copyLabel}: ${result}`}
+							@click=${() => this.copyResult(result)}>
+							<sl-tag size="small" variant=${copied ? "success" : "primary"}>
+								<span lang=${this.to}>${result}</span>
+								<sl-icon library="system" name=${copied ? "check" : "copy"} aria-hidden="true"></sl-icon>
+							</sl-tag>
+						</sl-button>
+					</li>`;
+				})}
+			</ul>
+			<div class="result-info">
+				<a href=${sourceLinks[this.provider]} rel="noopener noreferrer" target="_blank">
+					<sl-tag size="small" variant="neutral">${this.provider === "wikdict" ? "WikDict · CC BY-SA" : providerNames[this.provider]}</sl-tag>
+				</a>
+				<span role="status">${feedback ? html`<sl-badge pill variant=${feedback.copied ? "success" : "warning"}>
+					${feedback.copied ? this.text("Kopiert", "Copied") : this.text("Kopieren nicht möglich", "Could not copy")}
+				</sl-badge>` : nothing}</span>
+			</div>`;
+	}
+
 	protected override render() {
 		const names = new Intl.DisplayNames(this.locale, { type: "language" });
 		const froms = [...new Set(this.pairs.map(([from]) => from))];
@@ -156,11 +257,10 @@ export class WebwriterAppletDictionary extends LitElementWw {
 				<sl-button size="small" type="button" variant="primary" @click=${() => this.search()} ?disabled=${!this.term.trim() || !this.pairs.length}
 					>${this.text("Suchen", "Look up")}</sl-button>
 			</div>
-			<div class="results" aria-live="polite">
-				${this.results.length ? html`<ol>${this.results.map(result => html`<li>${result}</li>`)}</ol>
-					<a href=${sourceLinks[this.provider]} rel="noopener noreferrer" target="_blank">${this.provider === "wikdict" ? "WikDict · CC BY-SA" : providerNames[this.provider]}</a>`
-					: messages[this.status] || nothing}
-			</div>
+			<span class="sr-only" role="status">${this.results.length ? this.text(
+				`${this.results.length} Treffer`, this.results.length === 1 ? "1 result" : `${this.results.length} results`
+			) : messages[this.status]}</span>
+			<div class="results">${this.results.length ? this.renderResults() : messages[this.status]}</div>
 		</section>`;
 	}
 }
