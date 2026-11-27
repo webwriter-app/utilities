@@ -18,7 +18,7 @@ Switch to **Convert** to change between units of length, area, volume, mass, tim
 
 ## Notes
 
-Open the pencil tab to show a side drawer. **Type** and **Pen** can be used in the same section, and pen strokes can be undone. The teacher selects a preset from the widget settings, including free notes, experiment report, source analysis, comparison, media analysis, worked solution and learning reflection. In edit mode, **Edit template** lets the teacher change headings, prompts, section order and optional table columns.
+Notes are shown directly on the worksheet. Choose **Type** or **Pen** in the toolbar to work on the same sections, and use **Undo stroke** to remove the last pen stroke. Drag the widget corner to resize it. The teacher selects a preset from the widget settings, including free notes, experiment report, source analysis, comparison, media analysis, worked solution and learning reflection. In edit mode, **Edit template** lets the teacher change headings, prompts, section order and optional table columns.
 
 Templates are stored in the authored document. Filled notes are personal to the reader's browser and saved locally when the widget has a document ID and storage is available. Otherwise, notes remain available during the current session.
 

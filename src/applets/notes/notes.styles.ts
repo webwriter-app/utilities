@@ -1,32 +1,20 @@
 import { css } from "lit";
 
 export const notesStyles = css`
-	:host { inline-size: max-content; }
-	.launch { flex: 1; }
-	.drawer-shell {
-		box-sizing: border-box;
-		position: fixed;
-		inset: 0 0 0 auto;
-		margin: 0;
-		inline-size: min(66.667dvw, 100%);
-		block-size: 100dvh;
-		max-block-size: none;
-		padding: 0;
-		border: 0;
-		background: transparent;
-		overflow: visible;
+	:host {
+		container-type: inline-size;
+		inline-size: 30rem;
+		min-inline-size: min(12rem, 100%);
+		min-block-size: 7rem;
 	}
-	sl-drawer { --size: 100%; --body-spacing: 0; --sl-panel-background-color: #f8f9fa; }
-	sl-drawer::part(panel) {
-		border-inline-start: 1px solid var(--applet-border);
-		box-shadow: -8px 0 32px #202e3d26;
-		color: var(--sl-color-neutral-900, #202835);
-		overflow: hidden;
+	.notes {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		min-inline-size: 0;
+		min-block-size: 0;
 	}
-	sl-drawer::part(base) { overflow: visible; }
-	sl-drawer::part(body) { min-block-size: 0; display: flex; flex-direction: column; overflow: hidden; }
-	@media (max-width: 520px) { .drawer-shell { inline-size: 96dvw; } }
-	.toolbar, .sections { padding: 10px clamp(8px, 2vw, 20px); }
+	.toolbar, .sections { padding: 8px; }
 	.toolbar {
 		display: flex;
 		flex-wrap: wrap;
@@ -38,6 +26,7 @@ export const notesStyles = css`
 	.toolbar h2 { min-inline-size: 0; flex: 1; font-size: .95rem; margin: 0; }
 	.sections {
 		flex: 1;
+		min-block-size: 0;
 		overflow: auto;
 		display: grid;
 		align-content: start;
@@ -66,7 +55,7 @@ export const notesStyles = css`
 	.ink {
 		display: block;
 		inline-size: 100%;
-		block-size: clamp(7rem, 26vw, 14rem);
+		block-size: clamp(7rem, 35cqw, 14rem);
 		color: #24384b;
 		background: #fbfcfd;
 		border: 1px solid var(--applet-border);

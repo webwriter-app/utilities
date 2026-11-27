@@ -2,12 +2,11 @@ import { LitElementWw } from "@webwriter/lit";
 import { Settings } from "@webwriter/lit/settings";
 import SlButton from "@shoelace-style/shoelace/dist/components/button/button.component.js";
 import SlButtonGroup from "@shoelace-style/shoelace/dist/components/button-group/button-group.component.js";
-import SlDrawer from "@shoelace-style/shoelace/dist/components/drawer/drawer.component.js";
 import SlInput from "@shoelace-style/shoelace/dist/components/input/input.component.js";
 import SlTextarea from "@shoelace-style/shoelace/dist/components/textarea/textarea.component.js";
 import "@shoelace-style/shoelace/dist/themes/light.css";
 import { html, svg, nothing, type PropertyValues } from "lit";
-import { customElement, property, query, state } from "lit/decorators.js";
+import { customElement, property, state } from "lit/decorators.js";
 import { live } from "lit/directives/live.js";
 import { repeat } from "lit/directives/repeat.js";
 import { appletFrame } from "../../shared/applet-frame";
@@ -19,30 +18,23 @@ type Stroke = { points: string; time: number };
 type Note = { text: string; strokes: Stroke[]; rows: string[][] };
 type Draft = Record<string, Note>;
 const emptyNote: Note = { text: "", strokes: [], rows: [] };
-const pencil = svg`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-	<path d="M4 20l4.5-1 11-11-3.5-3.5-11 11L4 20zm10.5-14L18 9.5"/>
-</svg>`;
 
 @customElement("webwriter-applet-notes")
 export class WebwriterAppletNotes extends Settings(LitElementWw, {
 	template: { type: "select", default: "free", label: { _: "Note template", de: "Notizvorlage" }, options: presetOptions },
 }) {
 	static scopedElements = {
-		"sl-button": SlButton, "sl-button-group": SlButtonGroup, "sl-drawer": SlDrawer,
+		"sl-button": SlButton, "sl-button-group": SlButtonGroup,
 		"sl-input": SlInput, "sl-textarea": SlTextarea,
 	};
 	static styles = [appletFrame, fields, notesStyles];
 
 	@property({ attribute: "template-layout", reflect: true }) accessor templateLayout = "";
-	@state() private accessor open = false;
 	@state() private accessor ink = false;
 	@state() private accessor configuring = false;
 	@state() private accessor layoutDraft: NoteSection[] = [];
 	@state() private accessor draft: Draft = {};
 	@state() private accessor saveUnavailable = false;
-	@query(".drawer-shell") private accessor shell!: HTMLElement;
-	@query("sl-drawer") private accessor drawer!: SlDrawer;
-	@query(".launch") private accessor launcher!: SlButton;
 
 	private drawings = new Map<string, { pointer: number; points: string[] }>();
 	private memory = new Map<string, Draft>();
@@ -59,6 +51,7 @@ export class WebwriterAppletNotes extends Settings(LitElementWw, {
 
 	protected override willUpdate(changed: PropertyValues) {
 		super.willUpdate(changed);
+		if (this.configuring && !this.editable) this.configuring = false;
 		if (!this.hasUpdated || changed.has("template")) {
 			this.draft = this.memory.get(this.template) ?? {};
 			const key = this.storageKey;
@@ -83,29 +76,6 @@ export class WebwriterAppletNotes extends Settings(LitElementWw, {
 			try { this.ownerDocument.defaultView!.localStorage.setItem(key, JSON.stringify(next)); }
 			catch { this.saveUnavailable = true; }
 		}
-	}
-
-	private openDrawer() {
-		if (!this.shell.matches(":popover-open")) this.shell.showPopover();
-		this.open = true;
-	}
-
-	private closeDrawer() {
-		this.open = false;
-		this.configuring = false;
-	}
-
-	private focusDrawer(event: Event) {
-		event.preventDefault();
-		// The contained drawer allows focus to move back to the document.
-		this.drawer.shadowRoot?.querySelector('[part="panel"]')?.setAttribute("aria-modal", "false");
-		this.renderRoot.querySelector<HTMLElement>("#drawer-title")?.focus({ preventScroll: true });
-	}
-
-	private finishClosing() {
-		if (this.open) return;
-		if (this.shell.matches(":popover-open")) this.shell.hidePopover();
-		this.launcher.focus({ preventScroll: true });
 	}
 
 	private startStroke(id: string, e: PointerEvent) {
@@ -243,38 +213,27 @@ export class WebwriterAppletNotes extends Settings(LitElementWw, {
 
 	protected override render() {
 		const title = (presets[this.template] ?? presets.free).name[this.locale === "de" ? 0 : 1];
-		const notesLabel = this.text("Notizen", "Notes");
-		return html`
-			<sl-button class="launch" size="small" type="button" aria-label=${notesLabel} title=${notesLabel} aria-expanded=${this.open}
-				@click=${() => this.openDrawer()}>${pencil}</sl-button>
-			<div class="drawer-shell" popover="manual" contenteditable="false" data-ww-capture-selection="false">
-				<sl-drawer contained no-header placement="end" .label=${title} .open=${this.open}
-					@sl-initial-focus=${this.focusDrawer} @sl-after-hide=${this.finishClosing} @keydown=${(e: KeyboardEvent) => {
-						if (e.key === "Escape") { e.stopPropagation(); this.closeDrawer(); }
-					}}>
-					<header class="toolbar">
-						<h2 id="drawer-title" tabindex="-1">${title}</h2>
-						${this.configuring ? nothing : html`<sl-button-group label=${this.text("Eingabe", "Input mode")}>
-							<sl-button size="small" type="button" variant=${this.ink ? "default" : "primary"} aria-pressed=${!this.ink}
-								@click=${() => this.ink = false}>${this.text("Tippen", "Type")}</sl-button>
-							<sl-button size="small" type="button" variant=${this.ink ? "primary" : "default"} aria-pressed=${this.ink}
-								@click=${() => this.ink = true}>${this.text("Stift", "Pen")}</sl-button>
-							<sl-button size="small" type="button" ?disabled=${!this.lastDrawn}
-								@click=${() => this.undoStroke()}>${this.text("Strich zurück", "Undo stroke")}</sl-button>
-						</sl-button-group>`}
-						${this.editable ? html`<sl-button size="small" type="button" @click=${() => {
-							this.configuring = !this.configuring;
-							if (this.configuring) this.layoutDraft = this.sections;
-						}}>${this.configuring ? this.text("Abbrechen", "Cancel") : this.text("Vorlage bearbeiten", "Edit template")}</sl-button>` : nothing}
-						<sl-button size="small" type="button" title=${this.text("Schließen", "Close")} aria-label=${this.text("Schließen", "Close")}
-							@click=${() => this.closeDrawer()}>×</sl-button>
-					</header>
-					<div class="sections">
-						${this.configuring ? this.renderTemplateEditor() : repeat(this.sections, section => section.id, section => this.renderSection(section))}
-						${this.saveUnavailable && Object.keys(this.draft).length ? html`<p class="status" role="status">${this.text(
-							"Notizen bleiben nur während dieser Sitzung erhalten.", "Notes are kept for this session only.")}</p>` : nothing}
-					</div>
-				</sl-drawer>
-			</div>`;
+		return html`<section class="notes" aria-labelledby="notes-title" contenteditable="false" data-ww-capture-selection="false">
+			<header class="toolbar">
+				<h2 id="notes-title">${title}</h2>
+				${this.configuring ? nothing : html`<sl-button-group label=${this.text("Eingabe", "Input mode")}>
+					<sl-button size="small" type="button" variant=${this.ink ? "default" : "primary"} aria-pressed=${!this.ink}
+						@click=${() => this.ink = false}>${this.text("Tippen", "Type")}</sl-button>
+					<sl-button size="small" type="button" variant=${this.ink ? "primary" : "default"} aria-pressed=${this.ink}
+						@click=${() => this.ink = true}>${this.text("Stift", "Pen")}</sl-button>
+					<sl-button size="small" type="button" ?disabled=${!this.lastDrawn}
+						@click=${() => this.undoStroke()}>${this.text("Strich zurück", "Undo stroke")}</sl-button>
+				</sl-button-group>`}
+				${this.editable ? html`<sl-button size="small" type="button" @click=${() => {
+					this.configuring = !this.configuring;
+					if (this.configuring) this.layoutDraft = this.sections;
+				}}>${this.configuring ? this.text("Abbrechen", "Cancel") : this.text("Vorlage bearbeiten", "Edit template")}</sl-button>` : nothing}
+			</header>
+			<div class="sections">
+				${this.configuring ? this.renderTemplateEditor() : repeat(this.sections, section => section.id, section => this.renderSection(section))}
+				${this.saveUnavailable && Object.keys(this.draft).length ? html`<p class="status" role="status">${this.text(
+					"Notizen bleiben nur während dieser Sitzung erhalten.", "Notes are kept for this session only.")}</p>` : nothing}
+			</div>
+		</section>`;
 	}
 }
