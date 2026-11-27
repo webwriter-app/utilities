@@ -1,8 +1,11 @@
 {
-  "name": "webwriter-companion-calculator",
+  "name": "@webwriter/companion-calculator",
   "version": "0.1.0",
   "type": "module",
   "description": "Compact WebWriter calculator with three levels for classroom activities.",
+  "license": "MIT",
+  "author": "Robin Kreft <robin.jonas.kreft@gmail.com>",
+  "repository": "https://github.com/webwriter-app/calculator",
   "keywords": ["webwriter-widget", "widget-configurable", "widget-responsive", "widget-lang-de", "widget-lang-en", "calculator"],
   "files": ["dist", "editing-config.json", "icon.svg"],
   "exports": {
