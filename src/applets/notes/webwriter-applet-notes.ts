@@ -185,7 +185,7 @@ export class WebwriterAppletNotes extends Settings(LitElementWw, {
 		return html`<section class="note">
 			<h3><sl-tag class="heading-tag" size="small" variant="neutral">${section.title}</sl-tag></h3>
 			${section.prompt ? html`<p class="prompt">${section.prompt}</p>` : nothing}
-			${this.ink ? this.renderInk(section, note.strokes) : html`<sl-textarea size="small" rows="2" label=${section.title} .value=${live(note.text)}
+			${this.ink ? this.renderInk(section, note.strokes) : html`<sl-textarea size="medium" rows="2" label=${section.title} .value=${live(note.text)}
 				@sl-input=${(e: Event) => this.write(section.id, { text: (e.currentTarget as SlTextarea).value })}></sl-textarea>
 				${this.renderTable(section, note.rows)}`}
 		</section>`;
@@ -248,8 +248,13 @@ export class WebwriterAppletNotes extends Settings(LitElementWw, {
 						@click=${() => { this.drawings.clear(); this.ink = false; }}>${this.text("Tippen", "Type")}</sl-button>
 					<sl-button size="small" type="button" variant=${this.ink ? "primary" : "default"} aria-pressed=${this.ink}
 						@click=${() => this.ink = true}>${this.text("Stift", "Pen")}</sl-button>
-					<sl-button size="small" type="button" ?disabled=${!this.ink || !this.lastDrawn}
-						@click=${() => this.undoStroke()}>${this.text("Strich zurück", "Undo stroke")}</sl-button>
+					<sl-button class="undo-stroke" size="small" type="button" title=${this.text("Strich zurück", "Undo stroke")}
+						?disabled=${!this.ink || !this.lastDrawn} @click=${() => this.undoStroke()}>
+						<svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+							<path d="M2 6h8a3 3 0 0 1 0 6H8M2 6l3-3M2 6l3 3"/>
+						</svg>
+						<span class="sr-only">${this.text("Strich zurück", "Undo stroke")}</span>
+					</sl-button>
 				</sl-button-group>`}
 				${this.editable ? html`<sl-button size="small" type="button" @click=${() => {
 					this.configuring = !this.configuring;

@@ -36,19 +36,19 @@ export class WebwriterAppletDictionary extends LitElementWw {
 		"sl-select": SlSelect, "sl-option": SlOption, "sl-tag": SlTag,
 	};
 	static styles = [appletFrame, fields, css`
-		:host { inline-size: 275px; min-inline-size: min(175px, 100%); }
-		.dictionary { flex: 1; min-inline-size: 0; display: grid; align-content: start; gap: 6px; padding: 7px; }
-		.languages, .lookup { display: grid; gap: 5px; align-items: end; }
+		:host { inline-size: 14rem; min-inline-size: min(11rem, 100%); }
+		.dictionary { flex: 1; min-inline-size: 0; display: grid; align-content: start; gap: 4px; padding: 5px; }
+		.languages, .lookup { display: grid; gap: 4px; align-items: end; }
 		.languages { grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); }
 		.lookup { grid-template-columns: minmax(0,1fr) auto; }
 		.results { min-inline-size: 0; color: #405163; }
 		.results ul {
 			display: flex;
 			flex-wrap: wrap;
-			gap: 4px;
+			gap: 3px;
 			list-style: none;
 			margin: 0;
-			padding: 6px 0;
+			padding: 4px 0;
 			border-block-start: 1px solid var(--applet-border);
 		}
 		.results li, .result, .result sl-tag { max-inline-size: 100%; min-inline-size: 0; }
@@ -60,10 +60,11 @@ export class WebwriterAppletDictionary extends LitElementWw {
 			background: transparent;
 			padding: 0;
 		}
-		.result::part(label) { padding: 0; min-inline-size: 0; }
+		.result { --applet-button-padding: 0; }
+		.result::part(label) { min-inline-size: 0; }
 		.result sl-tag::part(base) {
 			block-size: auto;
-			min-block-size: 1.45rem;
+			min-block-size: 1.3rem;
 			padding: 2px 5px;
 			white-space: normal;
 			text-align: start;
@@ -74,8 +75,6 @@ export class WebwriterAppletDictionary extends LitElementWw {
 		.result:hover sl-tag::part(base) { border-color: var(--applet-accent); }
 		.result-info { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
 		.source-credit { display: inline-flex; align-items: center; gap: 2px; font-size: .72rem; }
-		.source-credit sl-icon-button { font-size: .76rem; }
-		.source-credit sl-icon-button::part(base) { padding: 2px; }
 	`];
 
 	@state() private accessor provider: Provider = "wikdict";
@@ -215,7 +214,7 @@ export class WebwriterAppletDictionary extends LitElementWw {
 			<div class="result-info">
 				<span class="source-credit">
 					${providerNames[this.provider]}
-					<sl-icon-button .src=${infoIcon} href=${sourceLinks[this.provider]} target="_blank"
+					<sl-icon-button size="small" .src=${infoIcon} href=${sourceLinks[this.provider]} target="_blank"
 						label=${sourceLabel} title=${sourceLabel}></sl-icon-button>
 				</span>
 				<span role="status">${feedback ? html`<sl-badge size="small" pill variant=${feedback.copied ? "success" : "warning"}>

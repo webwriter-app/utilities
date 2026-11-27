@@ -6,7 +6,9 @@ export function fieldLabel(label: string) {
 
 export const fields = css`
 	:host {
-		--sl-input-height-small: 1.9rem;
+		--sl-input-height-small: 1.5rem;
+		--sl-input-font-size-small: .75rem;
+		--sl-button-font-size-small: .75rem;
 		--sl-input-border-color: var(--applet-border);
 		--sl-input-label-color: var(--sl-color-neutral-700, #405163);
 		--sl-input-label-font-size-small: .75rem;
@@ -16,6 +18,12 @@ export const fields = css`
 		inline-size: 100%;
 		--sl-input-spacing-small: var(--sl-spacing-x-small);
 	}
+	@media (pointer: coarse) {
+		:host { --sl-input-height-small: 1.875rem; }
+	}
+	sl-button[size="small"]::part(label) { padding-inline: var(--applet-button-padding, .45rem); }
+	sl-icon-button[size="small"] { font-size: .75rem; }
+	sl-icon-button[size="small"]::part(base) { padding: 2px; }
 	sl-select::part(display-input) { text-overflow: ellipsis; }
 	.heading-tag { max-inline-size: 100%; }
 	.heading-tag::part(base) {

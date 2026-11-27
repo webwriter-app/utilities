@@ -3,7 +3,7 @@ import { css } from "lit";
 export const notesStyles = css`
 	:host {
 		container-type: inline-size;
-		inline-size: 30rem;
+		inline-size: 22rem;
 		min-inline-size: min(12rem, 100%);
 		min-block-size: 7rem;
 	}
@@ -14,28 +14,31 @@ export const notesStyles = css`
 		min-inline-size: 0;
 		min-block-size: 0;
 	}
-	.toolbar, .sections { padding: 8px; }
+	.toolbar, .sections { padding: 5px; }
 	.toolbar {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 6px;
+		gap: 4px;
 		align-items: center;
 		border-bottom: 1px solid var(--applet-border);
 		background: white;
 	}
-	.toolbar h2 { min-inline-size: 0; flex: 1; font-size: .95rem; margin: 0; }
+	.toolbar h2 { min-inline-size: 0; max-inline-size: 100%; flex: 1 0 auto; font-size: .95rem; margin: 0; }
+	.undo-stroke { --applet-button-padding: 0; }
+	.undo-stroke::part(base) { inline-size: var(--sl-input-height-small); align-items: center; }
+	.undo-stroke svg { display: block; }
 	.sections {
 		flex: 1;
 		min-block-size: 0;
 		overflow: auto;
 		display: grid;
 		align-content: start;
-		gap: 9px;
+		gap: 5px;
 	}
 	.note {
-		padding: 8px;
+		padding: 5px;
 		display: grid;
-		gap: 6px;
+		gap: 4px;
 		border-radius: 5px;
 		border: 1px solid var(--applet-border);
 		background: white;

@@ -1991,7 +1991,9 @@ var Zl=Object.create,Ht=Object.defineProperty,Xl=Object.getOwnPropertyDescriptor
 	}
 `;function Ci(t){return b`<sl-tag slot="label" class="heading-tag" size="small" variant="neutral">${t}</sl-tag>`}var I0=P`
 	:host {
-		--sl-input-height-small: 1.9rem;
+		--sl-input-height-small: 1.5rem;
+		--sl-input-font-size-small: .75rem;
+		--sl-button-font-size-small: .75rem;
 		--sl-input-border-color: var(--applet-border);
 		--sl-input-label-color: var(--sl-color-neutral-700, #405163);
 		--sl-input-label-font-size-small: .75rem;
@@ -2001,6 +2003,12 @@ var Zl=Object.create,Ht=Object.defineProperty,Xl=Object.getOwnPropertyDescriptor
 		inline-size: 100%;
 		--sl-input-spacing-small: var(--sl-spacing-x-small);
 	}
+	@media (pointer: coarse) {
+		:host { --sl-input-height-small: 1.875rem; }
+	}
+	sl-button[size="small"]::part(label) { padding-inline: var(--applet-button-padding, .45rem); }
+	sl-icon-button[size="small"] { font-size: .75rem; }
+	sl-icon-button[size="small"]::part(base) { padding: 2px; }
 	sl-select::part(display-input) { text-overflow: ellipsis; }
 	.heading-tag { max-inline-size: 100%; }
 	.heading-tag::part(base) {
@@ -2020,7 +2028,7 @@ var Zl=Object.create,Ht=Object.defineProperty,Xl=Object.getOwnPropertyDescriptor
 `,U0=P`
 	:host {
 		container-type: inline-size;
-		inline-size: 30rem;
+		inline-size: 22rem;
 		min-inline-size: min(12rem, 100%);
 		min-block-size: 7rem;
 	}
@@ -2031,28 +2039,31 @@ var Zl=Object.create,Ht=Object.defineProperty,Xl=Object.getOwnPropertyDescriptor
 		min-inline-size: 0;
 		min-block-size: 0;
 	}
-	.toolbar, .sections { padding: 8px; }
+	.toolbar, .sections { padding: 5px; }
 	.toolbar {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 6px;
+		gap: 4px;
 		align-items: center;
 		border-bottom: 1px solid var(--applet-border);
 		background: white;
 	}
-	.toolbar h2 { min-inline-size: 0; flex: 1; font-size: .95rem; margin: 0; }
+	.toolbar h2 { min-inline-size: 0; max-inline-size: 100%; flex: 1 0 auto; font-size: .95rem; margin: 0; }
+	.undo-stroke { --applet-button-padding: 0; }
+	.undo-stroke::part(base) { inline-size: var(--sl-input-height-small); align-items: center; }
+	.undo-stroke svg { display: block; }
 	.sections {
 		flex: 1;
 		min-block-size: 0;
 		overflow: auto;
 		display: grid;
 		align-content: start;
-		gap: 9px;
+		gap: 5px;
 	}
 	.note {
-		padding: 8px;
+		padding: 5px;
 		display: grid;
-		gap: 6px;
+		gap: 4px;
 		border-radius: 5px;
 		border: 1px solid var(--applet-border);
 		background: white;
@@ -2135,7 +2146,7 @@ var Zl=Object.create,Ht=Object.defineProperty,Xl=Object.getOwnPropertyDescriptor
 		</div>`}renderSection(e){const i=this.draft[e.id]??Ml;return b`<section class="note">
 			<h3><sl-tag class="heading-tag" size="small" variant="neutral">${e.title}</sl-tag></h3>
 			${e.prompt?b`<p class="prompt">${e.prompt}</p>`:y}
-			${this.ink?this.renderInk(e,i.strokes):b`<sl-textarea size="small" rows="2" label=${e.title} .value=${Y(i.text)}
+			${this.ink?this.renderInk(e,i.strokes):b`<sl-textarea size="medium" rows="2" label=${e.title} .value=${Y(i.text)}
 				@sl-input=${r=>this.write(e.id,{text:r.currentTarget.value})}></sl-textarea>
 				${this.renderTable(e,i.rows)}`}
 		</section>`}updateLayout(e,i){this.layoutDraft=this.layoutDraft.map(r=>r.id===e?{...r,...i}:r)}moveSection(e,i){const r=[...this.layoutDraft];[r[e],r[e+i]]=[r[e+i],r[e]],this.layoutDraft=r}renderTemplateEditor(){return b`
@@ -2171,8 +2182,13 @@ var Zl=Object.create,Ht=Object.defineProperty,Xl=Object.getOwnPropertyDescriptor
 						@click=${()=>{this.drawings.clear(),this.ink=!1}}>${this.text("Tippen","Type")}</sl-button>
 					<sl-button size="small" type="button" variant=${this.ink?"primary":"default"} aria-pressed=${this.ink}
 						@click=${()=>this.ink=!0}>${this.text("Stift","Pen")}</sl-button>
-					<sl-button size="small" type="button" ?disabled=${!this.ink||!this.lastDrawn}
-						@click=${()=>this.undoStroke()}>${this.text("Strich zur\xFCck","Undo stroke")}</sl-button>
+					<sl-button class="undo-stroke" size="small" type="button" title=${this.text("Strich zur\xFCck","Undo stroke")}
+						?disabled=${!this.ink||!this.lastDrawn} @click=${()=>this.undoStroke()}>
+						<svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+							<path d="M2 6h8a3 3 0 0 1 0 6H8M2 6l3-3M2 6l3 3"/>
+						</svg>
+						<span class="sr-only">${this.text("Strich zur\xFCck","Undo stroke")}</span>
+					</sl-button>
 				</sl-button-group>`}
 				${this.editable?b`<sl-button size="small" type="button" @click=${()=>{this.configuring=!this.configuring,this.configuring&&(this.drawings.clear(),this.layoutDraft=this.sections)}}>${this.configuring?this.text("Abbrechen","Cancel"):this.text("Vorlage bearbeiten","Edit template")}</sl-button>`:y}
 			</header>

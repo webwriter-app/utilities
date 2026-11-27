@@ -2481,7 +2481,9 @@ var Da=Object.create,ye=Object.defineProperty,Ca=Object.getOwnPropertyDescriptor
 	}
 `;function Ae(t){return v`<sl-tag slot="label" class="heading-tag" size="small" variant="neutral">${t}</sl-tag>`}var uu=R`
 	:host {
-		--sl-input-height-small: 1.9rem;
+		--sl-input-height-small: 1.5rem;
+		--sl-input-font-size-small: .75rem;
+		--sl-button-font-size-small: .75rem;
 		--sl-input-border-color: var(--applet-border);
 		--sl-input-label-color: var(--sl-color-neutral-700, #405163);
 		--sl-input-label-font-size-small: .75rem;
@@ -2491,6 +2493,12 @@ var Da=Object.create,ye=Object.defineProperty,Ca=Object.getOwnPropertyDescriptor
 		inline-size: 100%;
 		--sl-input-spacing-small: var(--sl-spacing-x-small);
 	}
+	@media (pointer: coarse) {
+		:host { --sl-input-height-small: 1.875rem; }
+	}
+	sl-button[size="small"]::part(label) { padding-inline: var(--applet-button-padding, .45rem); }
+	sl-icon-button[size="small"] { font-size: .75rem; }
+	sl-icon-button[size="small"]::part(base) { padding: 2px; }
 	sl-select::part(display-input) { text-overflow: ellipsis; }
 	.heading-tag { max-inline-size: 100%; }
 	.heading-tag::part(base) {
@@ -2522,7 +2530,7 @@ var Da=Object.create,ye=Object.defineProperty,Ca=Object.getOwnPropertyDescriptor
 			<div class="result-info">
 				<span class="source-credit">
 					${ve[this.provider]}
-					<sl-icon-button .src=${mu} href=${bu[this.provider]} target="_blank"
+					<sl-icon-button size="small" .src=${mu} href=${bu[this.provider]} target="_blank"
 						label=${r} title=${r}></sl-icon-button>
 				</span>
 				<span role="status">${t?v`<sl-badge size="small" pill variant=${t.copied?"success":"warning"}>
@@ -2558,19 +2566,19 @@ var Da=Object.create,ye=Object.defineProperty,Ca=Object.getOwnPropertyDescriptor
 			<span class="sr-only" role="status">${this.results.length?this.text(`${this.results.length} Treffer`,this.results.length===1?"1 result":`${this.results.length} results`):i[this.status]}</span>
 			<div class="results">${this.results.length?this.renderResults():i[this.status]}</div>
 		</section>`}};X=Ia(Ar),_r=new WeakMap,$r=new WeakMap,ts=new WeakMap,es=new WeakMap,rs=new WeakMap,ss=new WeakMap,is=new WeakMap,as=new WeakMap,dt(X,4,"provider",Ja,I,_r),dt(X,4,"pairs",Ra,I,$r),dt(X,4,"from",Ua,I,ts),dt(X,4,"to",ja,I,es),dt(X,4,"term",Fa,I,rs),dt(X,4,"results",Pa,I,ss),dt(X,4,"status",wa,I,is),dt(X,4,"copyFeedback",La,I,as),I=dt(X,0,"WebwriterAppletDictionary",Ka,I),$t(I,"scopedElements",{"sl-badge":de,"sl-button":S,"sl-icon":D,"sl-icon-button":C,"sl-input":z,"sl-select":Z,"sl-option":A,"sl-tag":Vt}),$t(I,"styles",[lu,uu,R`
-		:host { inline-size: 275px; min-inline-size: min(175px, 100%); }
-		.dictionary { flex: 1; min-inline-size: 0; display: grid; align-content: start; gap: 6px; padding: 7px; }
-		.languages, .lookup { display: grid; gap: 5px; align-items: end; }
+		:host { inline-size: 14rem; min-inline-size: min(11rem, 100%); }
+		.dictionary { flex: 1; min-inline-size: 0; display: grid; align-content: start; gap: 4px; padding: 5px; }
+		.languages, .lookup { display: grid; gap: 4px; align-items: end; }
 		.languages { grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); }
 		.lookup { grid-template-columns: minmax(0,1fr) auto; }
 		.results { min-inline-size: 0; color: #405163; }
 		.results ul {
 			display: flex;
 			flex-wrap: wrap;
-			gap: 4px;
+			gap: 3px;
 			list-style: none;
 			margin: 0;
-			padding: 6px 0;
+			padding: 4px 0;
 			border-block-start: 1px solid var(--applet-border);
 		}
 		.results li, .result, .result sl-tag { max-inline-size: 100%; min-inline-size: 0; }
@@ -2582,10 +2590,11 @@ var Da=Object.create,ye=Object.defineProperty,Ca=Object.getOwnPropertyDescriptor
 			background: transparent;
 			padding: 0;
 		}
-		.result::part(label) { padding: 0; min-inline-size: 0; }
+		.result { --applet-button-padding: 0; }
+		.result::part(label) { min-inline-size: 0; }
 		.result sl-tag::part(base) {
 			block-size: auto;
-			min-block-size: 1.45rem;
+			min-block-size: 1.3rem;
 			padding: 2px 5px;
 			white-space: normal;
 			text-align: start;
@@ -2596,8 +2605,6 @@ var Da=Object.create,ye=Object.defineProperty,Ca=Object.getOwnPropertyDescriptor
 		.result:hover sl-tag::part(base) { border-color: var(--applet-accent); }
 		.result-info { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
 		.source-credit { display: inline-flex; align-items: center; gap: 2px; font-size: .72rem; }
-		.source-credit sl-icon-button { font-size: .76rem; }
-		.source-credit sl-icon-button::part(base) { padding: 2px; }
 	`]),U(X,1,I);export{I as WebwriterAppletDictionary};/*! Bundled license information:
 
 @lit/reactive-element/css-tag.js:

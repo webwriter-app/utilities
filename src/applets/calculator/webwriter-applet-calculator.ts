@@ -99,19 +99,19 @@ export class WebwriterAppletCalculator extends Settings(LitElementWw, {
 
 	static styles = [appletFrame, fields, css`
 		:host {
-			inline-size: 236px;
-			min-inline-size: min(166px, 100%);
-			min-block-size: 212px;
+			inline-size: 13rem;
+			min-inline-size: min(10rem, 100%);
+			min-block-size: 10rem;
 		}
 
 		.applet { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; }
-		.mode { align-self: start; margin: 6px 7px 0; }
-		.converter { padding: 7px; display: grid; align-content: start; gap: 6px; }
-		.unit-pair { display: grid; grid-template-columns: 1fr auto 1fr; gap: 4px; align-items: end; }
+		.mode { align-self: start; margin: 4px 5px 0; }
+		.converter { padding: 5px; display: grid; align-content: start; gap: 4px; }
+		.unit-pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 4px; align-items: end; }
 		.conversion-result {
-			box-sizing: border-box; min-width: 0; padding: 5px 7px; border-radius: 4px;
+			box-sizing: border-box; min-width: 0; padding: 3px 5px; border-radius: 4px;
 			background: #fff; border: 1px solid var(--applet-border);
-			font: 1rem/1.35 ui-monospace, monospace; overflow-wrap: anywhere;
+			font: .9rem/1.3 ui-monospace, monospace; overflow-wrap: anywhere;
 		}
 
 		.calculator {
@@ -120,8 +120,8 @@ export class WebwriterAppletCalculator extends Settings(LitElementWw, {
 			flex: 1;
 			display: grid;
 			grid-template-rows: auto 1fr;
-			gap: 7px;
-			padding: 7px 7px 10px;
+			gap: 4px;
+			padding: 5px 5px 7px;
 		}
 
 		.calculator:focus-visible {
@@ -135,8 +135,8 @@ export class WebwriterAppletCalculator extends Settings(LitElementWw, {
 			top: 0;
 			z-index: 1;
 			min-inline-size: 0;
-			min-block-size: 52px;
-			padding: 4px 7px;
+			min-block-size: 44px;
+			padding: 3px 5px;
 			border: 1px solid var(--applet-border);
 			border-radius: 5px;
 			background: #fff;
@@ -173,17 +173,17 @@ export class WebwriterAppletCalculator extends Settings(LitElementWw, {
 			border-color: #b2d9ef;
 			background: #eef8fd;
 		}
-		.angle::part(label) { padding-inline: 6px; }
+		.angle { --applet-button-padding: 5px; }
 
 		.keys {
 			min-inline-size: 0;
 			display: grid;
 			grid-template-columns: repeat(4, minmax(0, 1fr));
-			grid-auto-rows: minmax(31px, 1fr);
-			gap: 4px;
+			grid-auto-rows: minmax(var(--sl-input-height-small), 1fr);
+			gap: 3px;
 		}
 
-		.key { min-inline-size: 0; min-block-size: 0; }
+		.key { --applet-button-padding: 2px; min-inline-size: 0; min-block-size: 0; }
 		.key::part(base) {
 			inline-size: 100%;
 			block-size: 100%;
@@ -196,7 +196,6 @@ export class WebwriterAppletCalculator extends Settings(LitElementWw, {
 			line-height: 1;
 			font-weight: 600;
 		}
-		.key::part(label) { padding-inline: 3px; }
 		.key[data-key="0"] { grid-column: span 2; }
 		.operator::part(base), .utility::part(base), .function::part(base) {
 			background: #f4f8fa;

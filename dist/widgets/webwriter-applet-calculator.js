@@ -2377,7 +2377,9 @@ var Ic=Object.create,$e=Object.defineProperty,Vc=Object.getOwnPropertyDescriptor
       </div>
     `}};tt.styles=[lt,Pg],tt.dependencies={"sl-icon":G},p([Z(".option__label")],tt.prototype,"defaultSlot",2),p([F()],tt.prototype,"current",2),p([F()],tt.prototype,"selected",2),p([F()],tt.prototype,"hasHover",2),p([m({reflect:!0})],tt.prototype,"value",2),p([m({type:Boolean,reflect:!0})],tt.prototype,"disabled",2),p([Q("disabled")],tt.prototype,"handleDisabledChange",1),p([Q("selected")],tt.prototype,"handleSelectedChange",1),p([Q("value")],tt.prototype,"handleValueChange",1);var rt=class extends Error{constructor(t){super(t),this.code=t}},ks=/\s*(\d+(?:\.\d*)?(?:e[+-]?\d+)?|\.\d+(?:e[+-]?\d+)?|[a-z][a-z0-9]*|[+*/^%()-])/iy,bc={sqrt:Math.sqrt,abs:Math.abs,inv:t=>wc(1,t),sin:(t,e)=>Ss(Math.sin,t,e),cos:(t,e)=>Ss(Math.cos,t,e),tan:(t,e)=>{const i=yc(t,e);if(Math.abs(Math.cos(i))<1e-15)throw new rt("domain");return Ss(Math.tan,t,e)},log:Math.log10,ln:Math.log,exp:Math.exp,pow10:t=>10**t},Ds=256;function yc(t,e){return e==="deg"?t%360*(Math.PI/180):t}function Ss(t,e,i){const s=t(yc(e,i));return i==="deg"&&e%90===0?Math.round(s):s}function Vt(t){if(Number.isNaN(t))throw new rt("domain");if(!Number.isFinite(t))throw new rt("range");return t}function wc(t,e){if(e===0)throw new rt("division");return t/e}function zg(t){if(t.length>Ds)throw new rt("range");const e=[],i=t.trim();for(ks.lastIndex=0;ks.lastIndex<i.length;){const s=ks.exec(i);if(!s)throw new rt("syntax");e.push(s[1].toLowerCase())}return e}var Tg=class{constructor(t,e){this.tokens=t,this.unit=e}index=0;parse(){const t=this.sum();if(this.index!==this.tokens.length)throw new rt("syntax");return t}consume(t){return this.tokens[this.index]!==t?!1:(this.index+=1,!0)}sum(){let t=this.product();for(;;)if(this.consume("+"))t=Vt(t+this.product());else if(this.consume("-"))t=Vt(t-this.product());else return t}product(){let t=this.unary();for(;;)if(this.consume("*"))t=Vt(t*this.unary());else if(this.consume("/"))t=Vt(wc(t,this.unary()));else return t}unary(){if(this.consume("+"))return this.unary();if(this.consume("-"))return-this.unary();const t=this.percent();return this.consume("^")?Vt(t**this.unary()):t}percent(){let t=this.atom();for(;this.consume("%");)t/=100;return t}group(){const t=this.sum();if(!this.consume(")"))throw new rt("syntax");return t}atom(){if(this.consume("("))return this.group();const t=this.tokens[this.index++];if(t==="pi")return Math.PI;if(t==="e")return Math.E;if(t&&/^[.\d]/.test(t))return Vt(Number(t));if(t&&Object.hasOwn(bc,t)&&this.consume("(")){const e=bc[t],i=this.group();if((t==="ln"||t==="log")&&i<=0)throw new rt("domain");return Vt(e(i,this.unit))}throw new rt("syntax")}};function Fg(t,e="deg"){return new Tg(zg(t),e).parse()}function _c(t){const e=Number(t.toPrecision(15));return(Number.isFinite(e)?e:t).toString()}var fi={expression:""},Ut=/(?:[\d.%)]|pi|e)$/,xc=/(?:[)%]|pi|e)$/,Cc=/^[+*/^-]$/,jg=/(?:\d+(?:\.\d*)?|\.\d+)$/;function Ec(t){return(t.match(/\(/g)?.length??0)-(t.match(/\)/g)?.length??0)}function Bs(t){return t+")".repeat(Math.max(0,Ec(t)))}function Os(t,e){if(!t)return fi;const i=Bs(t);try{return{expression:i,result:Fg(i,e)}}catch(s){if(s instanceof rt)return{expression:t,error:s.code};throw s}}function Lg(t,e){if(Ut.test(t)||e==="-"&&t!=="-"&&!/[+*/^-]-$/.test(t))return t+e;const i=t.replace(/[+*/^-]+$/,"");return Ut.test(i)?i+e:t}function Rg(t,e){if(e===")")return Ec(t)>0&&Ut.test(t)?t+e:t;if(e==="."){if(xc.test(t))return t+"*0.";const r=t.match(jg)?.[0];return r?.includes(".")?t:t+(r?".":"0.")}const s=(e==="pi"||e==="e"||e==="("?Ut:xc).test(t)?"*":"";return t+s+e}function Ac(t,e,i){const{expression:s}=t,r=t.result?.toString();if(e==="clear")return fi;if(e==="backspace")return{expression:s.replace(/(?:[a-z][a-z0-9]*\(|pi|.)$/,"")};if(e==="=")return r===void 0?Os(s,i):t;if(e==="square"){const c=r??s;return Ut.test(c)?Os(`(${Bs(c)})^2`,i):t}if(e.endsWith("(")&&e!=="("){const c=e.slice(0,-1);return r!==void 0||Ut.test(s)?Os(`${c}(${Bs(r??s)})`,i):s.length+e.length<=Ds?{expression:s+e}:t}const n=Cc.test(e)||e==="%",o=r===void 0?s:n?r:"",a=e==="^"&&r?.startsWith("-")?`(${o})`:o,l=Cc.test(e)?Lg(a,e):e==="%"?Ut.test(a)?a+e:a:Rg(a,e);return l.length<=Ds?{expression:l}:t}function gi(t){return y`<sl-tag slot="label" class="heading-tag" size="small" variant="neutral">${t}</sl-tag>`}var Ng=M`
 	:host {
-		--sl-input-height-small: 1.9rem;
+		--sl-input-height-small: 1.5rem;
+		--sl-input-font-size-small: .75rem;
+		--sl-button-font-size-small: .75rem;
 		--sl-input-border-color: var(--applet-border);
 		--sl-input-label-color: var(--sl-color-neutral-700, #405163);
 		--sl-input-label-font-size-small: .75rem;
@@ -2387,6 +2389,12 @@ var Ic=Object.create,$e=Object.defineProperty,Vc=Object.getOwnPropertyDescriptor
 		inline-size: 100%;
 		--sl-input-spacing-small: var(--sl-spacing-x-small);
 	}
+	@media (pointer: coarse) {
+		:host { --sl-input-height-small: 1.875rem; }
+	}
+	sl-button[size="small"]::part(label) { padding-inline: var(--applet-button-padding, .45rem); }
+	sl-icon-button[size="small"] { font-size: .75rem; }
+	sl-icon-button[size="small"]::part(base) { padding: 2px; }
 	sl-select::part(display-input) { text-overflow: ellipsis; }
 	.heading-tag { max-inline-size: 100%; }
 	.heading-tag::part(base) {
@@ -2479,19 +2487,19 @@ var Ic=Object.create,$e=Object.defineProperty,Vc=Object.getOwnPropertyDescriptor
 			</section>
 		`}};O=Wc(Ps),zs=new WeakMap,Ts=new WeakMap,Fs=new WeakMap,js=new WeakMap,Ls=new WeakMap,Rs=new WeakMap,Ns=new WeakMap,Ms=new WeakMap,pt(O,4,"calculation",Fc,X,zs),pt(O,4,"angle",Tc,X,Ts),pt(O,4,"mode",zc,X,Fs),pt(O,4,"quantity",Pc,X,js),pt(O,4,"from",Oc,X,Ls),pt(O,4,"to",Bc,X,Rs),pt(O,4,"amount",Sc,X,Ns),pt(O,4,"surface",Dc,X,Ms),X=pt(O,0,"WebwriterAppletCalculator",jc,X),Hs(X,"scopedElements",{"sl-button":B,"sl-button-group":xe,"sl-icon":G,"sl-spinner":as,"sl-input":k,"sl-select":D,"sl-option":tt,"sl-tag":Ct}),Hs(X,"styles",[Vg,Ng,M`
 		:host {
-			inline-size: 236px;
-			min-inline-size: min(166px, 100%);
-			min-block-size: 212px;
+			inline-size: 13rem;
+			min-inline-size: min(10rem, 100%);
+			min-block-size: 10rem;
 		}
 
 		.applet { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; }
-		.mode { align-self: start; margin: 6px 7px 0; }
-		.converter { padding: 7px; display: grid; align-content: start; gap: 6px; }
-		.unit-pair { display: grid; grid-template-columns: 1fr auto 1fr; gap: 4px; align-items: end; }
+		.mode { align-self: start; margin: 4px 5px 0; }
+		.converter { padding: 5px; display: grid; align-content: start; gap: 4px; }
+		.unit-pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 4px; align-items: end; }
 		.conversion-result {
-			box-sizing: border-box; min-width: 0; padding: 5px 7px; border-radius: 4px;
+			box-sizing: border-box; min-width: 0; padding: 3px 5px; border-radius: 4px;
 			background: #fff; border: 1px solid var(--applet-border);
-			font: 1rem/1.35 ui-monospace, monospace; overflow-wrap: anywhere;
+			font: .9rem/1.3 ui-monospace, monospace; overflow-wrap: anywhere;
 		}
 
 		.calculator {
@@ -2500,8 +2508,8 @@ var Ic=Object.create,$e=Object.defineProperty,Vc=Object.getOwnPropertyDescriptor
 			flex: 1;
 			display: grid;
 			grid-template-rows: auto 1fr;
-			gap: 7px;
-			padding: 7px 7px 10px;
+			gap: 4px;
+			padding: 5px 5px 7px;
 		}
 
 		.calculator:focus-visible {
@@ -2515,8 +2523,8 @@ var Ic=Object.create,$e=Object.defineProperty,Vc=Object.getOwnPropertyDescriptor
 			top: 0;
 			z-index: 1;
 			min-inline-size: 0;
-			min-block-size: 52px;
-			padding: 4px 7px;
+			min-block-size: 44px;
+			padding: 3px 5px;
 			border: 1px solid var(--applet-border);
 			border-radius: 5px;
 			background: #fff;
@@ -2553,17 +2561,17 @@ var Ic=Object.create,$e=Object.defineProperty,Vc=Object.getOwnPropertyDescriptor
 			border-color: #b2d9ef;
 			background: #eef8fd;
 		}
-		.angle::part(label) { padding-inline: 6px; }
+		.angle { --applet-button-padding: 5px; }
 
 		.keys {
 			min-inline-size: 0;
 			display: grid;
 			grid-template-columns: repeat(4, minmax(0, 1fr));
-			grid-auto-rows: minmax(31px, 1fr);
-			gap: 4px;
+			grid-auto-rows: minmax(var(--sl-input-height-small), 1fr);
+			gap: 3px;
 		}
 
-		.key { min-inline-size: 0; min-block-size: 0; }
+		.key { --applet-button-padding: 2px; min-inline-size: 0; min-block-size: 0; }
 		.key::part(base) {
 			inline-size: 100%;
 			block-size: 100%;
@@ -2576,7 +2584,6 @@ var Ic=Object.create,$e=Object.defineProperty,Vc=Object.getOwnPropertyDescriptor
 			line-height: 1;
 			font-weight: 600;
 		}
-		.key::part(label) { padding-inline: 3px; }
 		.key[data-key="0"] { grid-column: span 2; }
 		.operator::part(base), .utility::part(base), .function::part(base) {
 			background: #f4f8fa;
