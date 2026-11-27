@@ -73,8 +73,16 @@ export class WebwriterAppletDictionary extends LitElementWw {
 		.result span { overflow-wrap: anywhere; }
 		.result sl-icon { flex: none; font-size: .8rem; }
 		.result:hover sl-tag::part(base) { border-color: var(--applet-accent); }
-		.result-info { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
-		.source-credit { display: inline-flex; align-items: center; gap: 2px; font-size: .72rem; }
+		.source { display: grid; gap: 3px; }
+		.source-heading { display: flex; align-items: center; gap: 3px; }
+		.source-select::part(form-control-label) {
+			position: absolute;
+			inline-size: 1px;
+			block-size: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
+		}
 	`];
 
 	@state() private accessor provider: Provider = "wikdict";
@@ -193,9 +201,6 @@ export class WebwriterAppletDictionary extends LitElementWw {
 	private renderResults() {
 		const feedback = this.copyFeedback;
 		const copyLabel = this.text("Kopieren", "Copy");
-		const sourceLabel = this.provider === "wikdict"
-			? this.text("WikDict: Quelle und Lizenz (CC BY-SA 4.0)", "WikDict: source and license (CC BY-SA 4.0)")
-			: this.text(`Infos zu ${providerNames[this.provider]}`, `About ${providerNames[this.provider]}`);
 		return html`
 			<ul>
 				${this.results.map(result => {
@@ -211,19 +216,16 @@ export class WebwriterAppletDictionary extends LitElementWw {
 					</li>`;
 				})}
 			</ul>
-			<div class="result-info">
-				<span class="source-credit">
-					${providerNames[this.provider]}
-					<sl-icon-button size="small" .src=${infoIcon} href=${sourceLinks[this.provider]} target="_blank"
-						label=${sourceLabel} title=${sourceLabel}></sl-icon-button>
-				</span>
-				<span role="status">${feedback ? html`<sl-badge size="small" pill variant=${feedback.copied ? "success" : "warning"}>
-					${feedback.copied ? this.text("Kopiert", "Copied") : this.text("Kopieren nicht möglich", "Could not copy")}
-				</sl-badge>` : nothing}</span>
-			</div>`;
+			<div role="status">${feedback ? html`<sl-badge size="small" pill variant=${feedback.copied ? "success" : "warning"}>
+				${feedback.copied ? this.text("Kopiert", "Copied") : this.text("Kopieren nicht möglich", "Could not copy")}
+			</sl-badge>` : nothing}</div>`;
 	}
 
 	protected override render() {
+		const sourceHeading = this.text("Quelle", "Source");
+		const sourceLabel = this.provider === "wikdict"
+			? this.text("WikDict: Quelle und Lizenz (CC BY-SA 4.0)", "WikDict: source and license (CC BY-SA 4.0)")
+			: this.text(`Infos zu ${providerNames[this.provider]}`, `About ${providerNames[this.provider]}`);
 		const names = new Intl.DisplayNames(this.locale, { type: "language" });
 		const froms = [...new Set(this.pairs.map(([from]) => from))];
 		const tos = this.pairs.filter(([from]) => from === this.from).map(([, to]) => to);
@@ -237,13 +239,19 @@ export class WebwriterAppletDictionary extends LitElementWw {
 		};
 		return html`<section class="dictionary" contenteditable="false" data-ww-capture-selection="false"
 			aria-label=${this.text("Wörterbuch", "Dictionary")}>
-			<sl-select size="small" hoist .value=${this.provider} @sl-change=${(e: Event) =>
-				this.changeProvider((e.currentTarget as SlSelect).value as Provider)}>
-				${fieldLabel(this.text("Quelle", "Source"))}
-				${(Object.keys(providerNames) as Provider[]).map(provider => html`<sl-option value=${provider}>
-					${providerNames[provider]} · ${provider === "wikdict" ? "offline" : "online"}
-				</sl-option>`)}
-			</sl-select>
+			<div class="source">
+				<div class="source-heading">
+					<sl-tag class="heading-tag" size="small" variant="neutral" aria-hidden="true">${sourceHeading}</sl-tag>
+					<sl-icon-button size="small" .src=${infoIcon} href=${sourceLinks[this.provider]} target="_blank"
+						label=${sourceLabel} title=${sourceLabel}></sl-icon-button>
+				</div>
+				<sl-select class="source-select" size="small" hoist label=${sourceHeading} .value=${this.provider}
+					@sl-change=${(e: Event) => this.changeProvider((e.currentTarget as SlSelect).value as Provider)}>
+					${(Object.keys(providerNames) as Provider[]).map(provider => html`<sl-option value=${provider}>
+						${providerNames[provider]} · ${provider === "wikdict" ? "offline" : "online"}
+					</sl-option>`)}
+				</sl-select>
+			</div>
 			<div class="languages">
 				<sl-select size="small" hoist .value=${this.from} ?disabled=${!froms.length}
 					@sl-change=${(e: Event) => { this.from = (e.currentTarget as SlSelect).value as Language; this.selectPair(); this.resetLookup(); }}>
