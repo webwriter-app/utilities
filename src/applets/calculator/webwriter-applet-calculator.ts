@@ -119,7 +119,7 @@ export class WebwriterAppletCalculator extends Settings(LitElementWw, {
 		.conversion-result {
 			box-sizing: border-box; min-width: 0; padding: 3px 5px; border-radius: 4px;
 			background: #fff; border: 1px solid var(--applet-border);
-			font: .9rem/1.3 ui-monospace, monospace; overflow-wrap: anywhere;
+			font: .825rem/1.3 ui-monospace, monospace; overflow-wrap: anywhere;
 		}
 
 		.calculator {
@@ -149,7 +149,7 @@ export class WebwriterAppletCalculator extends Settings(LitElementWw, {
 			border-radius: 5px;
 			background: #fff;
 			box-shadow: inset 0 1px 2px #202e3d0d;
-			font: 1.2rem/1.25 ui-monospace, monospace;
+			font: .875rem/1.25 ui-monospace, monospace;
 			text-align: right;
 		}
 
@@ -172,6 +172,9 @@ export class WebwriterAppletCalculator extends Settings(LitElementWw, {
 		}
 		.line::-webkit-scrollbar { display: none; }
 		.answer { margin-block-start: 2px; min-block-size: 1.3em; }
+		.scientific-number { white-space: nowrap; }
+		.answer .scientific-number { font-size: .9em; }
+		.scientific-number sup { font-size: .7em; line-height: 0; }
 		.error { color: #aa2727; font: 600 .75rem/1.25 system-ui, sans-serif; white-space: normal; }
 
 		.angle::part(base) {
@@ -200,7 +203,7 @@ export class WebwriterAppletCalculator extends Settings(LitElementWw, {
 			justify-content: center;
 			border-radius: 5px;
 			box-shadow: 0 1px 2px #202e3d19;
-			font-size: .875rem;
+			font-size: .8125rem;
 			line-height: 1;
 			font-weight: 600;
 		}
@@ -210,8 +213,8 @@ export class WebwriterAppletCalculator extends Settings(LitElementWw, {
 			background: #f4f8fa;
 			color: #24445a;
 		}
-		.operator::part(base) { font-size: 1.05rem; color: #08618f; }
-		.function::part(base) { font-size: .78rem; }
+		.operator::part(base) { font-size: .9375rem; color: #08618f; }
+		.function::part(base) { font-size: .75rem; }
 		.key:not(.equals):hover::part(base) { background: #eaf4f9; border-color: #9bc8de; }
 		.key:active::part(base) { box-shadow: inset 0 1px 2px #202e3d24; }
 	`];
@@ -259,6 +262,12 @@ export class WebwriterAppletCalculator extends Settings(LitElementWw, {
 	private pretty(expression: string) {
 		const display = expression.replace(/pi|sqrt|pow10|inv|[*\/-]/g, token => displayTokens[token]);
 		return this.german ? display.replace(/\./g, ",") : display;
+	}
+
+	private renderNumber(formatted: string) {
+		const [mantissa, exponent] = formatted.split("e");
+		return exponent === undefined ? this.pretty(mantissa)
+			: html`<span class="scientific-number">${this.pretty(mantissa)} × 10<sup>${this.pretty(String(Number(exponent)))}</sup></span>`;
 	}
 
 	private press(key: string, event?: MouseEvent) {
@@ -323,7 +332,7 @@ export class WebwriterAppletCalculator extends Settings(LitElementWw, {
 					@sl-change=${(e: Event) => this.to = (e.currentTarget as SlSelect).value as string}>
 					${fieldLabel(de ? "Nach" : "To")}${options}</sl-select>
 			</div>
-			<output class="conversion-result" aria-live="polite">${value === undefined ? "—" : `${this.pretty(formatResult(value))} ${this.to}`}</output>
+			<output class="conversion-result" aria-live="polite">${value === undefined ? "—" : html`${this.renderNumber(formatResult(value))} ${this.to}`}</output>
 			${value === undefined ? nothing : html`<sl-button type="button" size="small" @click=${() => {
 				this.calculation = { expression: "", result: value };
 				this.mode = "calculate";
@@ -349,7 +358,8 @@ export class WebwriterAppletCalculator extends Settings(LitElementWw, {
 
 		const { expression, result, error } = this.calculation;
 		const earlier = error ? this.pretty(expression) : result === undefined || !expression ? "" : `${this.pretty(expression)} =`;
-		const shown = error ? this.labels[error] : this.pretty(result === undefined ? expression || "0" : formatResult(result));
+		const formatted = result === undefined ? undefined : formatResult(result);
+		const shown = error ? this.labels[error] : this.pretty(formatted ?? (expression || "0"));
 		const angleLabel = this.angle === "deg" ? this.labels.degrees : this.labels.radians;
 		return html`
 			<section class="calculator" tabindex="0" aria-label=${this.labels.calculator} lang=${this.german ? "de" : "en"}
@@ -361,7 +371,8 @@ export class WebwriterAppletCalculator extends Settings(LitElementWw, {
 						</sl-button>` : nothing}
 						<span class="line tape" title=${earlier}>${earlier}</span>
 					</div>
-					<output class="line answer ${error ? "error" : ""}" aria-live="polite" title=${shown}>${shown}</output>
+					<output class="line answer ${error ? "error" : ""}" aria-live="polite" title=${shown}>
+						${formatted === undefined ? shown : this.renderNumber(formatted)}</output>
 				</div>
 				<div class="keys" dir="ltr">${this.keys.map(button => this.renderKey(button))}</div>
 			</section>

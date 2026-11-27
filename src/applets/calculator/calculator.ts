@@ -136,6 +136,11 @@ export function evaluate(expression: string, unit: AngleUnit = "deg") {
 }
 
 export function formatResult(value: number) {
-	const rounded = Number(value.toPrecision(15));
-	return (Number.isFinite(rounded) ? rounded : value).toString();
+	const rounded = Number(value.toPrecision(10));
+	const magnitude = Math.abs(rounded);
+	if (magnitude >= 1e10 || (magnitude > 0 && magnitude < 1e-4)) {
+		const [mantissa, exponent] = value.toExponential(8).split("e");
+		return `${Number(mantissa)}e${exponent}`;
+	}
+	return rounded.toString();
 }

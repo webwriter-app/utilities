@@ -18,7 +18,18 @@ test('arithmetic, grouping, signs and right-associative powers', () => {
     assert.equal(evaluate(expression), result, expression);
   }
   assert.equal(formatResult(evaluate('0.1+0.2')), '0.3');
-  assert.equal(formatResult(Number.MAX_VALUE), Number.MAX_VALUE.toString());
+});
+
+test('display rounds long results and uses scientific notation for extreme magnitudes', () => {
+  for (const [value, display] of [
+    [1 / 3, '0.3333333333'], [-1234.567890123, '-1234.56789'],
+    [0.0001234567890123, '0.000123456789'], [9999999999, '9999999999'],
+    [9999999999.9, '1e+10'], [123456789012, '1.23456789e+11'],
+    [-0.00001234567890123, '-1.23456789e-5'], [Number.MAX_VALUE, '1.79769313e+308'],
+    [0, '0'],
+  ]) {
+    assert.equal(formatResult(value), display);
+  }
 });
 
 test('percentage, constants, functions and angle units', () => {
