@@ -21,6 +21,7 @@ type Draft = Record<string, Note>;
 const emptyNote: Note = { text: "", strokes: [], rows: [] };
 const inkWidth = 900;
 const inkHeight = 240;
+const textareaResize = CSS.supports("field-sizing", "content") ? "none" : "auto";
 
 @customElement("webwriter-applet-notes")
 export class WebwriterAppletNotes extends Settings(LitElementWw, {
@@ -185,7 +186,7 @@ export class WebwriterAppletNotes extends Settings(LitElementWw, {
 		return html`<section class="note">
 			<h3><sl-tag class="heading-tag" size="small" variant="neutral">${section.title}</sl-tag></h3>
 			${section.prompt ? html`<p class="prompt">${section.prompt}</p>` : nothing}
-			${this.ink ? this.renderInk(section, note.strokes) : html`<sl-textarea size="medium" rows="2" label=${section.title} .value=${live(note.text)}
+			${this.ink ? this.renderInk(section, note.strokes) : html`<sl-textarea size="medium" resize=${textareaResize} rows="2" label=${section.title} .value=${live(note.text)}
 				@sl-input=${(e: Event) => this.write(section.id, { text: (e.currentTarget as SlTextarea).value })}></sl-textarea>
 				${this.renderTable(section, note.rows)}`}
 		</section>`;

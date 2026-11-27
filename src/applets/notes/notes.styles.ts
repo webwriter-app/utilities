@@ -4,6 +4,8 @@ export const notesStyles = css`
 	:host {
 		container-type: inline-size;
 		inline-size: 22rem;
+		/* Use content height even in worksheets with a previously saved height. */
+		block-size: auto !important;
 		resize: horizontal;
 		min-inline-size: min(12rem, 100%);
 		min-block-size: 7rem;
@@ -29,9 +31,6 @@ export const notesStyles = css`
 	.undo-stroke::part(base) { inline-size: var(--sl-input-height-small); align-items: center; }
 	.undo-stroke svg { display: block; }
 	.sections {
-		flex: 1;
-		min-block-size: 0;
-		overflow: auto;
 		display: grid;
 		align-content: start;
 		gap: 5px;
@@ -48,6 +47,10 @@ export const notesStyles = css`
 	.note h3 { font-size: .9rem; margin: 0; }
 	.note p { margin: 0; }
 	.prompt { color: #526170; }
+	sl-textarea[resize="none"]::part(textarea) {
+		field-sizing: content;
+		min-block-size: 4.25rem;
+	}
 	sl-textarea::part(form-control-label), .table-wrap sl-input::part(form-control-label) {
 		position: absolute;
 		inline-size: 1px;

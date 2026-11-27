@@ -18,7 +18,7 @@ Switch to **Convert** to change between units of length, area, volume, mass, tim
 
 ## Notes
 
-Notes are shown directly on the worksheet. Choose **Type** or **Pen** in the toolbar to switch between text fields and drawing areas in the same template. Each mode keeps its existing notes when you switch. In Pen mode, **Undo stroke** removes the last pen stroke, and measurement columns appear as a drawing grid. Drag the widget corner to adjust its width. The teacher selects a preset from the widget settings, including free notes, experiment report, source analysis, comparison, media analysis, worked solution and learning reflection. In edit mode, **Edit template** lets the teacher change headings, prompts, section order and optional table columns.
+Notes are shown directly on the worksheet. Choose **Type** or **Pen** in the toolbar to switch between text fields and drawing areas in the same template. Each mode keeps its existing notes when you switch. In Pen mode, **Undo stroke** removes the last pen stroke, and measurement columns appear as a drawing grid. Drag the widget corner to adjust its width. The note fields and widget grow with the text. The teacher selects a preset from the widget settings, including free notes, experiment report, source analysis, comparison, media analysis, worked solution and learning reflection. In edit mode, **Edit template** lets the teacher change headings, prompts, section order and optional table columns.
 
 Templates are stored in the authored document. Filled notes are personal to the reader's browser and saved locally when the widget has a document ID and storage is available. Otherwise, notes remain available during the current session.
 
