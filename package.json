@@ -13,6 +13,10 @@
       "source": "./src/applets/calculator/webwriter-applet-calculator.ts",
       "default": "./dist/widgets/webwriter-applet-calculator.*"
     },
+    "./widgets/webwriter-applet-notes.*": {
+      "source": "./src/applets/notes/webwriter-applet-notes.ts",
+      "default": "./dist/widgets/webwriter-applet-notes.*"
+    },
     "./icon": "./icon.svg"
   },
   "scripts": {
@@ -45,6 +49,13 @@
         "_": "Calculator",
         "de": "Taschenrechner",
         "de-DE": "Taschenrechner"
+      }
+    },
+    "./widgets/webwriter-applet-notes": {
+      "label": {
+        "_": "Notes",
+        "de": "Notizen",
+        "de-DE": "Notizen"
       }
     }
   }
