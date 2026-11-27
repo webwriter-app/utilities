@@ -1,12 +1,12 @@
 {
-  "name": "@webwriter/applets",
+  "name": "@webwriter/utilities",
   "version": "0.1.0",
   "type": "module",
-  "description": "Compact companion applets for WebWriter activities.",
+  "description": "Compact companion utilities for WebWriter activities.",
   "license": "MIT",
   "author": "Robin Kreft <robin.jonas.kreft@gmail.com>",
-  "repository": "https://github.com/webwriter-app/applets",
-  "keywords": ["webwriter-widget", "widget-configurable", "widget-responsive", "widget-lang-de", "widget-lang-en", "applets"],
+  "repository": "https://github.com/webwriter-app/utilities",
+  "keywords": ["webwriter-widget", "widget-configurable", "widget-responsive", "widget-lang-de", "widget-lang-en", "utilities"],
   "files": ["dist", "icon.svg", "DICTIONARY-SOURCES.md"],
   "exports": {
     "./widgets/webwriter-applet-calculator.*": {
@@ -43,9 +43,9 @@
   "editingConfig": {
     ".": {
       "label": {
-        "_": "Applets",
-        "de": "Hilfs-Applets",
-        "de-DE": "Hilfs-Applets"
+        "_": "Utilities",
+        "de": "Hilfswerkzeuge",
+        "de-DE": "Hilfswerkzeuge"
       }
     },
     "./widgets/webwriter-applet-calculator": {

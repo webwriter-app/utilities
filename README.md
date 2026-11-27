@@ -1,4 +1,4 @@
-# WebWriter Applets
+# WebWriter Utilities
 
 A package of compact helper widgets for WebWriter activities. Each applet can be inserted and configured separately.
 
@@ -33,7 +33,7 @@ npm ci
 npm run dev
 ```
 
-Select this folder as a local widget package in WebWriter, then insert **Calculator**, **Notes** or **Dictionary** from **Applets**. The development build writes to `dist/widgets/`.
+Select this folder as a local widget package in WebWriter, then insert **Calculator**, **Notes** or **Dictionary** from **Utilities**. The development build writes to `dist/widgets/`.
 
 ```sh
 npm run check
@@ -47,7 +47,7 @@ npm run build
 2. In [package.json](package.json), add an export `./widgets/webwriter-applet-<name>.*`. Give it a `source` pointing to its entry file and a `default` pointing to `./dist/widgets/webwriter-applet-<name>.*`. Add its labels under `editingConfig` using the same export key without `.*`.
 3. Build the package and check the new applet in WebWriter. The build and minifier follow the widget exports. Restart the development build after adding an export.
 
-The package is `@webwriter/applets`. If a document uses the previous standalone calculator, replace it with **Calculator** from this package and reapply the difficulty setting.
+The package is `@webwriter/utilities`. If a document uses the previous standalone calculator, replace it with **Calculator** from this package and reapply the difficulty setting.
 
 ## License
 
