@@ -1,13 +1,49 @@
 {
   "name": "@webwriter/utilities",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
-  "description": "Compact companion utilities for WebWriter activities.",
+  "description": "Calculate, take notes, and look up words.",
   "license": "MIT",
   "author": "Robin Kreft <robin.jonas.kreft@gmail.com>",
-  "repository": "https://github.com/webwriter-app/utilities",
-  "keywords": ["webwriter-widget", "widget-configurable", "widget-responsive", "widget-lang-de", "widget-lang-en", "utilities"],
-  "files": ["dist", "icon.svg", "DICTIONARY-SOURCES.md"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/webwriter-app/utilities.git"
+  },
+  "keywords": [
+    "webwriter-widget",
+    "widget-practical",
+    "widget-editable",
+    "widget-allows-pointer-input",
+    "widget-allows-keyboard-input",
+    "widget-allows-touch-input",
+    "widget-configurable",
+    "widget-responsive",
+    "widget-stateful",
+    "widget-standalone",
+    "widget-lang-de",
+    "widget-lang-en",
+    "iscedf2013-01",
+    "iscedf2013-02",
+    "iscedf2013-03",
+    "iscedf2013-04",
+    "iscedf2013-05",
+    "iscedf2013-06",
+    "iscedf2013-07",
+    "iscedf2013-08",
+    "iscedf2013-09",
+    "iscedf2013-10",
+    "utilities",
+    "calculator",
+    "unit-conversion",
+    "notes",
+    "dictionary"
+  ],
+  "files": [
+    "dist",
+    "icon.svg",
+    "DICTIONARY-SOURCES.md",
+    "custom-elements.json"
+  ],
   "exports": {
     "./widgets/webwriter-applet-calculator.*": {
       "source": "./src/applets/calculator/webwriter-applet-calculator.ts",
@@ -21,7 +57,8 @@
       "source": "./src/applets/dictionary/webwriter-applet-dictionary.ts",
       "default": "./dist/widgets/webwriter-applet-dictionary.*"
     },
-    "./icon": "./icon.svg"
+    "./icon": "./icon.svg",
+    "./custom-elements.json": "./custom-elements.json"
   },
   "scripts": {
     "build": "build && node scripts/minify.mjs",
@@ -69,5 +106,6 @@
         "de-DE": "Wörterbuch"
       }
     }
-  }
+  },
+  "customElements": "custom-elements.json"
 }

@@ -1,0 +1,218 @@
+{
+  "schemaVersion": "1.0.0",
+  "readme": "",
+  "modules": [
+    {
+      "kind": "javascript-module",
+      "path": "src/applets/calculator/webwriter-applet-calculator.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A compact calculator whose teacher-selected level is stored with the document.",
+          "name": "WebwriterAppletCalculator",
+          "members": [
+            {
+              "kind": "field",
+              "name": "scopedElements",
+              "type": {
+                "text": "object"
+              },
+              "static": true,
+              "default": "{ \"sl-button\": SlButton, \"sl-button-group\": SlButtonGroup, \"sl-icon\": SlIcon, \"sl-spinner\": SlSpinner, \"sl-input\": SlInput, \"sl-select\": SlSelect, \"sl-option\": SlOption, \"sl-tag\": SlTag, }"
+            },
+            {
+              "kind": "field",
+              "name": "level",
+              "type": {
+                "text": "string"
+              },
+              "description": "The operations available to readers.",
+              "attribute": "level",
+              "reflects": true,
+              "default": "\"basic\""
+            }
+          ],
+          "mixins": [
+            {
+              "name": "Settings",
+              "package": "@webwriter/lit/settings"
+            }
+          ],
+          "superclass": {
+            "name": "LitElementWw",
+            "package": "@webwriter/lit"
+          },
+          "attributes": [
+            {
+              "name": "level",
+              "fieldName": "level",
+              "type": {
+                "text": "string"
+              },
+              "description": "The operations available to readers.",
+              "default": "\"basic\""
+            }
+          ],
+          "tagName": "webwriter-applet-calculator",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WebwriterAppletCalculator",
+          "declaration": {
+            "name": "WebwriterAppletCalculator",
+            "module": "src/applets/calculator/webwriter-applet-calculator.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "webwriter-applet-calculator",
+          "declaration": {
+            "name": "WebwriterAppletCalculator",
+            "module": "src/applets/calculator/webwriter-applet-calculator.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/applets/dictionary/webwriter-applet-dictionary.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "WebwriterAppletDictionary",
+          "members": [
+            {
+              "kind": "field",
+              "name": "scopedElements",
+              "type": {
+                "text": "object"
+              },
+              "static": true,
+              "default": "{ \"sl-badge\": SlBadge, \"sl-button\": SlButton, \"sl-icon\": SlIcon, \"sl-icon-button\": SlIconButton, \"sl-input\": SlInput, \"sl-select\": SlSelect, \"sl-option\": SlOption, \"sl-tag\": SlTag, }"
+            }
+          ],
+          "superclass": {
+            "name": "LitElementWw",
+            "package": "@webwriter/lit"
+          },
+          "tagName": "webwriter-applet-dictionary",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WebwriterAppletDictionary",
+          "declaration": {
+            "name": "WebwriterAppletDictionary",
+            "module": "src/applets/dictionary/webwriter-applet-dictionary.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "webwriter-applet-dictionary",
+          "declaration": {
+            "name": "WebwriterAppletDictionary",
+            "module": "src/applets/dictionary/webwriter-applet-dictionary.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/applets/notes/webwriter-applet-notes.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "WebwriterAppletNotes",
+          "members": [
+            {
+              "kind": "field",
+              "name": "scopedElements",
+              "type": {
+                "text": "object"
+              },
+              "static": true,
+              "default": "{ \"sl-button\": SlButton, \"sl-button-group\": SlButtonGroup, \"sl-input\": SlInput, \"sl-tag\": SlTag, \"sl-textarea\": SlTextarea, }"
+            },
+            {
+              "kind": "field",
+              "name": "templateLayout",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "attribute": "template-layout",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "template",
+              "type": {
+                "text": "string"
+              },
+              "description": "Note template.",
+              "attribute": "template",
+              "reflects": true,
+              "default": "\"free\""
+            }
+          ],
+          "attributes": [
+            {
+              "name": "template-layout",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "fieldName": "templateLayout"
+            },
+            {
+              "name": "template",
+              "fieldName": "template",
+              "type": {
+                "text": "string"
+              },
+              "description": "Note template.",
+              "default": "\"free\""
+            }
+          ],
+          "mixins": [
+            {
+              "name": "Settings",
+              "package": "@webwriter/lit/settings"
+            }
+          ],
+          "superclass": {
+            "name": "LitElementWw",
+            "package": "@webwriter/lit"
+          },
+          "tagName": "webwriter-applet-notes",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WebwriterAppletNotes",
+          "declaration": {
+            "name": "WebwriterAppletNotes",
+            "module": "src/applets/notes/webwriter-applet-notes.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "webwriter-applet-notes",
+          "declaration": {
+            "name": "WebwriterAppletNotes",
+            "module": "src/applets/notes/webwriter-applet-notes.ts"
+          }
+        }
+      ]
+    }
+  ]
+}

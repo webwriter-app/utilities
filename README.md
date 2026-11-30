@@ -1,3 +1,8 @@
+<!-- webwriter:metadata:start -->
+[License: MIT](LICENSE) · Version 0.1.1 · `npm install @webwriter/utilities`
+<!-- webwriter:metadata:end -->
+
+<!-- webwriter:manual:start -->
 # WebWriter Utilities
 
 A package of compact helper widgets for WebWriter activities. Each applet can be inserted and configured separately.
@@ -52,3 +57,45 @@ The package is `@webwriter/utilities`. If a document uses the previous standalon
 ## License
 
 MIT, see [LICENSE](LICENSE).
+<!-- webwriter:manual:end -->
+
+<!-- webwriter:reference:start -->
+## Usage
+Each widget is a custom element with a script and a stylesheet. From a CDN:
+
+```html
+<link href="https://cdn.jsdelivr.net/npm/@webwriter/utilities/dist/widgets/webwriter-applet-calculator.css" rel="stylesheet">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/utilities/dist/widgets/webwriter-applet-calculator.js"></script>
+<webwriter-applet-calculator></webwriter-applet-calculator>
+```
+
+With a bundler, run `npm install @webwriter/utilities` and import `@webwriter/utilities/widgets/webwriter-applet-calculator.js`.
+
+## `WebwriterAppletCalculator` (`<webwriter-applet-calculator>`)
+
+A compact calculator whose teacher-selected level is stored with the document.
+
+| Name (Attribute Name) | Type | Description | Default |
+| :-- | :-- | :-- | :-- |
+| `level` | `string` | The operations available to readers. | `"basic"` |
+
+**Editing config:** `label: Calculator`
+
+## `WebwriterAppletNotes` (`<webwriter-applet-notes>`)
+
+| Name (Attribute Name) | Type | Description | Default |
+| :-- | :-- | :-- | :-- |
+| `templateLayout` (`template-layout`) | `string` | - | `""` |
+| `template` | `string` | Note template. | `"free"` |
+
+**Editing config:** `label: Notes`
+
+## `WebwriterAppletDictionary` (`<webwriter-applet-dictionary>`)
+
+**Editing config:** `label: Dictionary`
+
+*Attributes configure a widget in HTML; properties, methods and events are its JavaScript API. Editing config describes how [WebWriter](https://webwriter.app) treats the widget.*
+<!-- webwriter:reference:end -->
+
+---
+*Generated with @webwriter/build@1.16.0*
