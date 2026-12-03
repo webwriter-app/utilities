@@ -1,5 +1,5 @@
 <!-- webwriter:metadata:start -->
-[License: MIT](LICENSE) · Version 0.1.1 · `npm install @webwriter/utilities`
+[License: MIT](LICENSE) · Version 1.0.0 · `npm install @webwriter/utilities`
 <!-- webwriter:metadata:end -->
 
 <!-- webwriter:manual:start -->
@@ -17,7 +17,7 @@ The teacher chooses the difficulty level in the widget settings. The document st
 | Extended | Adds parentheses, powers, square, square root, π, reciprocal and absolute value |
 | Scientific | Adds sine, cosine, tangent, logarithms, exponential functions and e, plus switching between degrees and radians |
 
-The calculator starts at 13 × 21.5 rem and adapts to the size set in WebWriter. With the calculator focused, digits, visible operators, Enter, Backspace and Escape also work on the keyboard. German documents use a decimal comma. The calculator interprets `15 %` as `15 ÷ 100` and closes any open parentheses during calculation. It keeps results for the current session.
+The calculator starts at 13 × 21.5 rem and adapts to the size set in WebWriter. With the calculator focused, digits, visible operators, Enter, Backspace and Escape also work on the keyboard. The calculator uses the locale’s digits and decimal separator. The calculator interprets `15 %` as `15 ÷ 100` and closes any open parentheses during calculation. It keeps results for the current session.
 
 Switch to **Convert** to change between units of length, area, volume, mass, time or temperature. Choose a quantity and units, then type a value. The result can be sent back to the calculator for the next calculation.
 
@@ -30,6 +30,16 @@ Templates are stored in the authored document. Filled notes are personal to the 
 ## Dictionary
 
 Choose a source and language pair, then enter a word and look it up. Select a result to copy it to the clipboard. WikDict works offline for a compact German–English vocabulary in both directions. MyMemory and Apertium are optional online sources. Apertium lists the supported directions for the selected source language. [Dictionary data and attribution](DICTIONARY-SOURCES.md).
+
+## Languages
+
+The applet interfaces, editor labels and built-in note templates follow the document language or the applet’s own `lang` attribute. English (United States) is the fallback. Dictionary lookup languages depend on the selected source.
+
+```text
+en-US en-GB en-CA en-AU en-IN fr es de-DE de-AT de-CH pt-PT pt-BR ru it pl
+zh-Hans zh-Hant hi ar bn ur id fa ja te tr vi ko bg hr cs da nl et fi el hu ga lv lt mt
+ro sk sl sv nb nn is uk sr sq mk bs cnr lb be ca gl ms he
+```
 
 ## Test locally in WebWriter
 
@@ -83,14 +93,18 @@ A compact calculator whose teacher-selected level is stored with the document.
 
 ## `WebwriterAppletNotes` (`<webwriter-applet-notes>`)
 
+Take notes by typing or drawing in a teacher-selected template.
+
 | Name (Attribute Name) | Type | Description | Default |
 | :-- | :-- | :-- | :-- |
 | `templateLayout` (`template-layout`) | `string` | - | `""` |
-| `template` | `string` | Note template. | `"free"` |
+| `template` | `string` | The starting layout for the reader's notes. | `"free"` |
 
 **Editing config:** `label: Notes`
 
 ## `WebwriterAppletDictionary` (`<webwriter-applet-dictionary>`)
+
+Look up words with the bundled German–English dictionary or an online source.
 
 **Editing config:** `label: Dictionary`
 

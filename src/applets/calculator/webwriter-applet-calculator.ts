@@ -18,32 +18,14 @@ import { fieldLabel, fields } from "../../shared/fields";
 import { convert, quantities, unitNames, type Quantity } from "./units";
 import { appletFrame } from "../../shared/applet-frame";
 
-const levels = [
-	{ value: "basic", label: { _: "Basic", de: "Grundrechenarten", "de-DE": "Grundrechenarten" } },
-	{ value: "extended", label: { _: "Extended", de: "Erweitert", "de-DE": "Erweitert" } },
-	{ value: "scientific", label: { _: "Scientific", de: "Wissenschaftlich", "de-DE": "Wissenschaftlich" } },
-] as const;
+import catalog from "../../localization/calculator.json";
+import { appletLocale, appletMessages, appletNumbers, settingLabel, textDirection } from "../../shared/localization";
 
-const words = {
-	de: {
-		calculator: "Taschenrechner", clear: "Alles löschen", backspace: "Letztes Zeichen löschen", equals: "Berechnen",
-		percent: "Prozent", divide: "Geteilt", multiply: "Mal", minus: "Minus", plus: "Plus", decimal: "Dezimalkomma",
-		open: "Klammer auf", close: "Klammer zu", square: "Quadrieren", root: "Quadratwurzel", power: "Potenz",
-		reciprocal: "Kehrwert", absolute: "Betrag", ten: "Zehnerpotenz",
-		degrees: "Grad. Zum Bogenmaß wechseln", radians: "Bogenmaß. Zu Grad wechseln",
-		syntax: "Eingabe prüfen", division: "Division durch null", domain: "Nicht definiert", range: "Zahl außerhalb des Wertebereichs",
-	},
-	en: {
-		calculator: "Calculator", clear: "Clear all", backspace: "Delete last character", equals: "Calculate",
-		percent: "Percent", divide: "Divide", multiply: "Multiply", minus: "Minus", plus: "Plus", decimal: "Decimal point",
-		open: "Open parenthesis", close: "Close parenthesis", square: "Square", root: "Square root", power: "Power",
-		reciprocal: "Reciprocal", absolute: "Absolute value", ten: "Power of ten",
-		degrees: "Degrees. Switch to radians", radians: "Radians. Switch to degrees",
-		syntax: "Check the expression", division: "Division by zero", domain: "Undefined", range: "Number outside the supported range",
-	},
-} as const;
+const levels = (["basic", "extended", "scientific"] as const).map(value => ({
+	value, label: settingLabel(catalog, value),
+}));
 
-type Message = keyof typeof words.en;
+type Message = keyof typeof catalog["en-US"];
 
 type Button = {
 	key: string;
@@ -94,7 +76,7 @@ export class WebwriterAppletCalculator extends Settings(LitElementWw, {
 	level: {
 		type: "select",
 		default: "basic",
-		label: { _: "Calculator level", de: "Schwierigkeitsstufe", "de-DE": "Schwierigkeitsstufe" },
+		label: settingLabel(catalog, "level"),
 		options: [...levels],
 	},
 }) {
@@ -113,7 +95,12 @@ export class WebwriterAppletCalculator extends Settings(LitElementWw, {
 		}
 
 		.applet { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; }
-		.mode { align-self: start; margin: 4px 5px 0; }
+		.mode { align-self: start; max-inline-size: calc(100% - 10px); margin: 4px 5px 0; }
+		.mode sl-button { min-inline-size: 0; }
+		.mode sl-button::part(label), .converter > sl-button::part(label) {
+			white-space: normal; overflow-wrap: anywhere; line-height: 1.15;
+		}
+		.mode sl-button::part(base), .converter > sl-button::part(base) { block-size: auto; }
 		.converter { padding: 5px; display: grid; align-content: start; gap: 4px; }
 		.unit-pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 4px; align-items: end; }
 		.conversion-result {
@@ -229,13 +216,9 @@ export class WebwriterAppletCalculator extends Settings(LitElementWw, {
 
 	@query(".calculator") private accessor surface: HTMLElement | null = null;
 
-	private get german() {
-		return this.lang.toLowerCase().startsWith("de");
-	}
-
-	private get labels() {
-		return this.german ? words.de : words.en;
-	}
+	private get locale() { return appletLocale(this.lang); }
+	private get labels() { return appletMessages(catalog, this.locale); }
+	private get numbers() { return appletNumbers(this.locale, this.lang); }
 
 	private get keys() {
 		const level = this.level;
@@ -261,7 +244,8 @@ export class WebwriterAppletCalculator extends Settings(LitElementWw, {
 
 	private pretty(expression: string) {
 		const display = expression.replace(/pi|sqrt|pow10|inv|[*\/-]/g, token => displayTokens[token]);
-		return this.german ? display.replace(/\./g, ",") : display;
+		const { decimal, digits } = this.numbers;
+		return display.replace(/[0-9.]/g, char => char === "." ? decimal : digits[Number(char)]);
 	}
 
 	private renderNumber(formatted: string) {
@@ -278,7 +262,8 @@ export class WebwriterAppletCalculator extends Settings(LitElementWw, {
 	private keyDown(event: KeyboardEvent) {
 		if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
 		if (event.key === "Enter" && event.target !== this.surface) return;
-		const key = keyboardKeys[event.key] ?? event.key;
+		const input = this.numbers.normalize(event.key);
+		const key = keyboardKeys[input] ?? input;
 		if (!this.keys.some(button => button.key === key)) return;
 		event.preventDefault();
 		event.stopPropagation();
@@ -292,7 +277,7 @@ export class WebwriterAppletCalculator extends Settings(LitElementWw, {
 	}
 
 	private renderKey(button: Button) {
-		const face = button.face ?? (button.key === "." && this.german ? "," : button.key);
+		const face = button.face ?? this.pretty(button.key);
 		const label = button.label ? this.labels[button.label] : face;
 		const content = button.icon ? html`<sl-icon .src=${button.icon}></sl-icon>` : face;
 		return html`<sl-button class="key ${button.tone ?? (button.key.length > 1 ? "function" : "")}" data-key=${button.key}
@@ -304,40 +289,39 @@ export class WebwriterAppletCalculator extends Settings(LitElementWw, {
 
 
 	private renderConverter() {
-		const de = this.german;
-		const quantityLabels = de ? ["Länge", "Fläche", "Volumen", "Masse", "Zeit", "Temperatur"]
-			: ["Length", "Area", "Volume", "Mass", "Time", "Temperature"];
+		const locale = this.locale;
+		const labels = this.labels;
 		const units = unitNames(this.quantity);
-		const value = convert(this.amount, this.quantity, this.from, this.to);
+		const value = convert(this.numbers.normalize(this.amount), this.quantity, this.from, this.to);
 		const options = repeat(units, unit => unit, unit => html`<sl-option value=${unit}>${unit}</sl-option>`);
-		return html`<section class="converter" aria-label=${de ? "Einheitenumrechner" : "Unit converter"}>
+		return html`<section class="converter" aria-label=${labels.converter}>
 			<sl-select size="small" hoist .value=${this.quantity} @sl-change=${(e: Event) => {
 				this.quantity = (e.currentTarget as SlSelect).value as Quantity;
 				[this.from, this.to] = unitNames(this.quantity);
 			}}>
-				${fieldLabel(de ? "Größe" : "Quantity")}
-				${quantities.map((key, i) => html`<sl-option value=${key}>${quantityLabels[i]}</sl-option>`)}</sl-select>
+				${fieldLabel(labels.quantity)}
+				${repeat(quantities, key => `${locale}:${key}`, key => html`<sl-option value=${key}>${labels[key]}</sl-option>`)}</sl-select>
 			<sl-input size="small" inputmode="decimal" .value=${this.amount} @sl-input=${(e: Event) => {
 				this.amount = (e.currentTarget as SlInput).value;
 			}}>
-				${fieldLabel(de ? "Wert" : "Value")}
+				${fieldLabel(labels.value)}
 			</sl-input>
 			<div class="unit-pair">
 				<sl-select size="small" hoist .value=${this.from}
 					@sl-change=${(e: Event) => this.from = (e.currentTarget as SlSelect).value as string}>
-					${fieldLabel(de ? "Von" : "From")}${options}</sl-select>
-				<sl-button type="button" size="small" aria-label=${de ? "Einheiten tauschen" : "Swap units"}
+					${fieldLabel(labels.from)}${options}</sl-select>
+				<sl-button type="button" size="small" aria-label=${labels.swap}
 					@click=${() => { [this.from, this.to] = [this.to, this.from]; }}>⇄</sl-button>
 				<sl-select size="small" hoist .value=${this.to}
 					@sl-change=${(e: Event) => this.to = (e.currentTarget as SlSelect).value as string}>
-					${fieldLabel(de ? "Nach" : "To")}${options}</sl-select>
+					${fieldLabel(labels.to)}${options}</sl-select>
 			</div>
-			<output class="conversion-result" aria-live="polite">${value === undefined ? "—" : html`${this.renderNumber(formatResult(value))} ${this.to}`}</output>
+			<output class="conversion-result" dir="ltr" aria-live="polite">${value === undefined ? "—" : html`${this.renderNumber(formatResult(value))} ${this.to}`}</output>
 			${value === undefined ? nothing : html`<sl-button type="button" size="small" @click=${() => {
 				this.calculation = { expression: "", result: value };
 				this.mode = "calculate";
 				void this.updateComplete.then(() => this.surface?.focus({ preventScroll: true }));
-			}}>${de ? "Im Rechner verwenden" : "Use in calculator"}</sl-button>`}
+			}}>${labels.useResult}</sl-button>`}
 		</section>`;
 	}
 
@@ -345,10 +329,10 @@ export class WebwriterAppletCalculator extends Settings(LitElementWw, {
 		const modeButton = (mode: "calculate" | "convert", label: string) => html`
 			<sl-button type="button" size="small" variant=${this.mode === mode ? "primary" : "default"}
 				aria-pressed=${this.mode === mode} @click=${() => { this.mode = mode; }}>${label}</sl-button>`;
-		return html`<div class="applet" contenteditable="false" data-ww-capture-selection="false">
-			<sl-button-group class="mode" label=${this.german ? "Modus" : "Mode"}>
-				${modeButton("calculate", this.german ? "Rechnen" : "Calculate")}
-				${modeButton("convert", this.german ? "Umrechnen" : "Convert")}
+		return html`<div class="applet" lang=${this.locale} dir=${textDirection(this.locale)} contenteditable="false" data-ww-capture-selection="false">
+			<sl-button-group class="mode" label=${this.labels.mode}>
+				${modeButton("calculate", this.labels.equals)}
+				${modeButton("convert", this.labels.convert)}
 			</sl-button-group>
 			${this.mode === "calculate" ? this.renderCalculator() : this.renderConverter()}
 		</div>`;
@@ -362,7 +346,7 @@ export class WebwriterAppletCalculator extends Settings(LitElementWw, {
 		const shown = error ? this.labels[error] : this.pretty(formatted ?? (expression || "0"));
 		const angleLabel = this.angle === "deg" ? this.labels.degrees : this.labels.radians;
 		return html`
-			<section class="calculator" tabindex="0" aria-label=${this.labels.calculator} lang=${this.german ? "de" : "en"}
+			<section class="calculator" tabindex="0" aria-label=${this.labels.calculator}
 				data-ww-capture-selection="false" @keydown=${this.keyDown}>
 				<div class="display" dir="ltr">
 					<div class="display-top">
@@ -371,7 +355,7 @@ export class WebwriterAppletCalculator extends Settings(LitElementWw, {
 						</sl-button>` : nothing}
 						<span class="line tape" title=${earlier}>${earlier}</span>
 					</div>
-					<output class="line answer ${error ? "error" : ""}" aria-live="polite" title=${shown}>
+					<output class="line answer ${error ? "error" : ""}" dir=${error ? textDirection(this.locale) : "ltr"} aria-live="polite" title=${shown}>
 						${formatted === undefined ? shown : this.renderNumber(formatted)}</output>
 				</div>
 				<div class="keys" dir="ltr">${this.keys.map(button => this.renderKey(button))}</div>

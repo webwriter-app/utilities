@@ -78,11 +78,103 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/applets/notes/webwriter-applet-notes.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "Take notes by typing or drawing in a teacher-selected template.",
+          "name": "WebwriterAppletNotes",
+          "members": [
+            {
+              "kind": "field",
+              "name": "scopedElements",
+              "type": {
+                "text": "object"
+              },
+              "static": true,
+              "default": "{ \"sl-button\": SlButton, \"sl-button-group\": SlButtonGroup, \"sl-input\": SlInput, \"sl-tag\": SlTag, \"sl-textarea\": SlTextarea, }"
+            },
+            {
+              "kind": "field",
+              "name": "templateLayout",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "attribute": "template-layout",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "template",
+              "type": {
+                "text": "string"
+              },
+              "description": "The starting layout for the reader's notes.",
+              "attribute": "template",
+              "reflects": true,
+              "default": "\"free\""
+            }
+          ],
+          "attributes": [
+            {
+              "name": "template-layout",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "fieldName": "templateLayout"
+            },
+            {
+              "name": "template",
+              "fieldName": "template",
+              "type": {
+                "text": "string"
+              },
+              "description": "The starting layout for the reader's notes.",
+              "default": "\"free\""
+            }
+          ],
+          "mixins": [
+            {
+              "name": "Settings",
+              "package": "@webwriter/lit/settings"
+            }
+          ],
+          "superclass": {
+            "name": "LitElementWw",
+            "package": "@webwriter/lit"
+          },
+          "tagName": "webwriter-applet-notes",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "WebwriterAppletNotes",
+          "declaration": {
+            "name": "WebwriterAppletNotes",
+            "module": "src/applets/notes/webwriter-applet-notes.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "webwriter-applet-notes",
+          "declaration": {
+            "name": "WebwriterAppletNotes",
+            "module": "src/applets/notes/webwriter-applet-notes.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/applets/dictionary/webwriter-applet-dictionary.ts",
       "declarations": [
         {
           "kind": "class",
-          "description": "",
+          "description": "Look up words with the bundled German–English dictionary or an online source.",
           "name": "WebwriterAppletDictionary",
           "members": [
             {
@@ -118,98 +210,6 @@
           "declaration": {
             "name": "WebwriterAppletDictionary",
             "module": "src/applets/dictionary/webwriter-applet-dictionary.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/applets/notes/webwriter-applet-notes.ts",
-      "declarations": [
-        {
-          "kind": "class",
-          "description": "",
-          "name": "WebwriterAppletNotes",
-          "members": [
-            {
-              "kind": "field",
-              "name": "scopedElements",
-              "type": {
-                "text": "object"
-              },
-              "static": true,
-              "default": "{ \"sl-button\": SlButton, \"sl-button-group\": SlButtonGroup, \"sl-input\": SlInput, \"sl-tag\": SlTag, \"sl-textarea\": SlTextarea, }"
-            },
-            {
-              "kind": "field",
-              "name": "templateLayout",
-              "type": {
-                "text": "string"
-              },
-              "default": "\"\"",
-              "attribute": "template-layout",
-              "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "template",
-              "type": {
-                "text": "string"
-              },
-              "description": "Note template.",
-              "attribute": "template",
-              "reflects": true,
-              "default": "\"free\""
-            }
-          ],
-          "attributes": [
-            {
-              "name": "template-layout",
-              "type": {
-                "text": "string"
-              },
-              "default": "\"\"",
-              "fieldName": "templateLayout"
-            },
-            {
-              "name": "template",
-              "fieldName": "template",
-              "type": {
-                "text": "string"
-              },
-              "description": "Note template.",
-              "default": "\"free\""
-            }
-          ],
-          "mixins": [
-            {
-              "name": "Settings",
-              "package": "@webwriter/lit/settings"
-            }
-          ],
-          "superclass": {
-            "name": "LitElementWw",
-            "package": "@webwriter/lit"
-          },
-          "tagName": "webwriter-applet-notes",
-          "customElement": true
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "WebwriterAppletNotes",
-          "declaration": {
-            "name": "WebwriterAppletNotes",
-            "module": "src/applets/notes/webwriter-applet-notes.ts"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "webwriter-applet-notes",
-          "declaration": {
-            "name": "WebwriterAppletNotes",
-            "module": "src/applets/notes/webwriter-applet-notes.ts"
           }
         }
       ]
