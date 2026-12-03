@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { build } from 'esbuild';
 import { fileURLToPath } from 'node:url';
+import { readFile } from 'node:fs/promises';
 
 const { outputFiles: [bundle] } = await build({
   stdin: {
@@ -9,13 +10,56 @@ const { outputFiles: [bundle] } = await build({
       'export * from "./src/applets/calculator/units";',
       'export * from "./src/applets/notes/templates";',
       'export * from "./src/applets/dictionary/providers";',
+      'export * from "./src/shared/localization";',
     ].join('\n'),
     resolveDir: fileURLToPath(new URL('..', import.meta.url)),
   },
   bundle: true, format: 'esm', platform: 'node', write: false,
 });
-const { convert, unitNames, presetOptions, resolveSections, lookup, normalizeWord } =
+const { convert, unitNames, presetOptions, resolveSections, lookup, normalizeWord, appletLocale, appletNumbers, textDirection } =
   await import(`data:text/javascript;base64,${Buffer.from(bundle.contents).toString('base64')}`);
+
+const readJSON = async path => JSON.parse(await readFile(new URL(path, import.meta.url), 'utf8'));
+
+test('every advertised locale has a complete applet catalog and editor labels', async () => {
+  const [locales, manifest] = await Promise.all([
+    readJSON('../src/localization/locales.json'),
+    readJSON('../package.json'),
+  ]);
+  assert.equal(new Set(locales).size, 60);
+  assert.deepEqual(manifest.keywords.filter(keyword => keyword.startsWith('widget-lang-')),
+    locales.map(locale => `widget-lang-${locale}`));
+  const tokens = value => value.match(/\{\w+\}/g)?.sort() ?? [];
+  for (const applet of ['calculator', 'notes', 'dictionary']) {
+    const catalog = await readJSON(`../src/localization/${applet}.json`);
+    const reference = catalog['en-US'];
+    assert.deepEqual(Object.keys(catalog), locales);
+    for (const locale of locales) {
+      assert.equal(appletLocale(locale), locale);
+      assert.deepEqual(Object.keys(catalog[locale]), Object.keys(reference), locale);
+      for (const [key, value] of Object.entries(catalog[locale])) {
+        assert(value.trim(), `${applet} ${locale} ${key}`);
+        assert.deepEqual(tokens(value), tokens(reference[key]), `${applet} ${locale} ${key}`);
+      }
+      assert.equal(manifest.editingConfig[`./widgets/webwriter-applet-${applet}`].label[locale], catalog[locale][applet]);
+      assert(manifest.editingConfig['.'].label[locale]?.trim(), locale);
+      assert(manifest.editingConfig['.'].description[locale]?.trim(), locale);
+    }
+  }
+});
+
+test('legacy language tags resolve and calculator input accepts locale digits', () => {
+  assert.equal(appletLocale('de'), 'de-DE');
+  assert.equal(appletLocale('zh-TW'), 'zh-Hant');
+  assert.equal(appletLocale('xx-XX'), 'en-US');
+  assert.equal(textDirection(appletLocale('ar-EG')), 'rtl');
+  assert.equal(appletNumbers('fr').decimal, ',');
+  const arabic = appletNumbers('ar', 'ar-EG');
+  const amount = arabic.digits[2] + arabic.decimal + arabic.digits[5];
+  assert.equal(arabic.normalize(amount), '2.5');
+  assert.equal(appletNumbers('ar').normalize('٢٫٥'), '2.5');
+  assert.equal(convert(arabic.normalize(amount), 'length', 'cm', 'mm'), 25);
+});
 
 test('converts metric, imperial and affine units in their own quantity', () => {
   const cases = [
@@ -39,12 +83,13 @@ test('converts metric, imperial and affine units in their own quantity', () => {
   assert.equal(convert('1,2,3', 'length', 'm', 'mm'), undefined);
 });
 
-test('all note presets have stable section ids across languages and support custom layouts', () => {
+test('all note presets have stable section ids across languages and support custom layouts', async () => {
   assert.equal(presetOptions.length, 7);
+  const locales = await readJSON('../src/localization/locales.json');
   for (const { value } of presetOptions) {
-    const de = resolveSections(value,'','de');
-    assert.deepEqual(de.map(x => x.id), resolveSections(value,'','en').map(x => x.id));
-    assert(new Set(de.map(x => x.id)).size === de.length);
+    const ids = resolveSections(value, '', 'en-US').map(section => section.id);
+    assert.equal(new Set(ids).size, ids.length);
+    for (const locale of locales) assert.deepEqual(resolveSections(value, '', locale).map(section => section.id), ids);
   }
   const sections = [{ id: 'experiment-3', title: 'Messung', prompt: 'pH ablesen', columns: ['V [mL]','pH'] }];
   const layout = JSON.stringify({ base: 'experiment', sections });

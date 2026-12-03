@@ -1,44 +1,30 @@
+import catalog from "../../localization/notes.json";
+import { appletLocale, appletMessages, settingLabel } from "../../shared/localization";
+
 export interface NoteSection {
 	id: string;
 	title: string;
 	prompt?: string;
 	columns?: string[];
 }
-type Locale = "en" | "de";
-type Translation = [de: string, en: string];
-type Preset = { name: Translation; sections: Translation[] };
+type Message = keyof typeof catalog["en-US"];
 
 export const presets = {
-	free: { name: ["Freie Notizen", "Free notes"], sections: [["Notizen", "Notes"]] },
-	experiment: { name: ["Versuchsprotokoll", "Experiment report"], sections: [
-		["Fragestellung", "Research question"], ["Vermutung", "Hypothesis"], ["Aufbau und Durchführung", "Setup and procedure"],
-		["Beobachtungen und Messwerte", "Observations and measurements"], ["Auswertung", "Evaluation"],
-	] },
-	source: { name: ["Quellenanalyse", "Source analysis"], sections: [
-		["Herkunft", "Origin"], ["Kernaussage", "Main claim"], ["Belege", "Evidence"], ["Einordnung", "Context"],
-	] },
-	comparison: { name: ["Vergleich", "Comparison"], sections: [
-		["Vergleichskriterien", "Comparison criteria"], ["Befunde zu A", "Findings for A"], ["Befunde zu B", "Findings for B"],
-		["Gemeinsamkeiten und Unterschiede", "Similarities and differences"], ["Fazit", "Conclusion"],
-	] },
-	media: { name: ["Text oder Medien erschließen", "Analyse text or media"], sections: [
-		["Kernaussage", "Main idea"], ["Wichtige Stelle", "Key passage"], ["Eigene Erklärung", "My explanation"], ["Offene Frage", "Open question"],
-	] },
-	solution: { name: ["Lösungsweg dokumentieren", "Document a solution"], sections: [
-		["Gegeben und gesucht", "Known and unknown"], ["Ansatz", "Method"], ["Rechenweg oder Skizze", "Calculation or sketch"], ["Ergebnisprüfung", "Check the result"],
-	] },
-	reflection: { name: ["Lernreflexion", "Learning reflection"], sections: [
-		["Das habe ich verstanden", "What I understood"], ["Hier bin ich unsicher", "What I am unsure about"], ["Nächster Schritt", "Next step"],
-	] },
-} satisfies Record<string, Preset>;
+	free: ["notes"],
+	experiment: ["researchQuestion", "hypothesis", "setup", "observations", "evaluation"],
+	source: ["origin", "claim", "evidence", "context"],
+	comparison: ["criteria", "findingsA", "findingsB", "similarities", "conclusion"],
+	media: ["mainIdea", "passage", "explanation", "openQuestion"],
+	solution: ["known", "method", "sketch", "check"],
+	reflection: ["understood", "unsure", "nextStep"],
+} as const satisfies Record<string, readonly Message[]>;
 
 export type PresetId = keyof typeof presets;
-export const presetOptions = (Object.keys(presets) as PresetId[]).map(value => {
-	const [de, en] = presets[value].name;
-	return { value, label: { _: en, de, "de-DE": de } };
-});
+export const presetOptions = (Object.keys(presets) as PresetId[]).map(value => ({
+	value, label: settingLabel(catalog, value),
+}));
 
-export function resolveSections(preset: PresetId, custom: string, lang: Locale): NoteSection[] {
+export function resolveSections(preset: PresetId, custom: string, lang: string): NoteSection[] {
 	if (custom) {
 		try {
 			const { base, sections } = JSON.parse(custom);
@@ -50,8 +36,9 @@ export function resolveSections(preset: PresetId, custom: string, lang: Locale):
 			}
 		} catch { /* An invalid layout falls back to its preset. */ }
 	}
-	return (presets[preset] ?? presets.free).sections.map((labels, i) => ({
+	const labels = appletMessages(catalog, appletLocale(lang));
+	return (presets[preset] ?? presets.free).map((key, i) => ({
 		id: `${preset}-${i}`,
-		title: labels[lang === "de" ? 0 : 1],
+		title: labels[key],
 	}));
 }

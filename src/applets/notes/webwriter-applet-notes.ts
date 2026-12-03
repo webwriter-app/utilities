@@ -14,6 +14,8 @@ import { appletFrame } from "../../shared/applet-frame";
 import { fieldLabel, fields } from "../../shared/fields";
 import { notesStyles } from "./notes.styles";
 import { presetOptions, presets, resolveSections, type NoteSection } from "./templates";
+import catalog from "../../localization/notes.json";
+import { appletLocale, appletMessages, textDirection, settingLabel } from "../../shared/localization";
 
 type Stroke = { points: string; time: number };
 type Note = { text: string; strokes: Stroke[]; rows: string[][] };
@@ -23,9 +25,11 @@ const inkWidth = 900;
 const inkHeight = 240;
 const textareaResize = CSS.supports("field-sizing", "content") ? "none" : "auto";
 
+/** Take notes by typing or drawing in a teacher-selected template. */
 @customElement("webwriter-applet-notes")
 export class WebwriterAppletNotes extends Settings(LitElementWw, {
-	template: { type: "select", default: "free", label: { _: "Note template", de: "Notizvorlage" }, options: presetOptions },
+	/** The starting layout for the reader's notes. */
+	template: { type: "select", default: "free", label: settingLabel(catalog, "template"), options: presetOptions },
 }) {
 	static scopedElements = {
 		"sl-button": SlButton, "sl-button-group": SlButtonGroup,
@@ -44,8 +48,8 @@ export class WebwriterAppletNotes extends Settings(LitElementWw, {
 	private memory = new Map<string, Draft>();
 	private static storagePrefix = "webwriter-applet-notes/v1/";
 
-	private get locale() { return this.lang.toLowerCase().startsWith("de") ? "de" : "en"; }
-	private text(de: string, en: string) { return this.locale === "de" ? de : en; }
+	private get locale() { return appletLocale(this.lang); }
+	private get labels() { return appletMessages(catalog, this.locale); }
 	private get sections() { return resolveSections(this.template, this.templateLayout, this.locale); }
 	private get storageKey() {
 		if (!this.id) return undefined;
@@ -150,7 +154,7 @@ export class WebwriterAppletNotes extends Settings(LitElementWw, {
 					}}></sl-input>
 			</td>`)}</tr>`)}</tbody>
 		</table><sl-button size="small" type="button" @click=${() => this.write(section.id, { rows: [...rows, columns.map(() => "")] })}>
-			${this.text("Messwert hinzufügen", "Add measurement")}</sl-button></div>`;
+			${this.labels.measurement}</sl-button></div>`;
 	}
 
 	private renderInk(section: NoteSection, strokes: Stroke[]) {
@@ -161,7 +165,7 @@ export class WebwriterAppletNotes extends Settings(LitElementWw, {
 				${columns.map(column => html`<span><sl-tag class="heading-tag" size="small" variant="neutral">${column}</sl-tag></span>`)}
 			</div>` : nothing}
 			<svg class="ink" viewBox=${`0 0 ${inkWidth} ${inkHeight}`} preserveAspectRatio="none" role="img"
-				aria-label=${`${this.text("Handschrift", "Handwriting")}: ${section.title}`}
+				aria-label=${`${this.labels.handwriting}: ${section.title}`}
 				@pointerdown=${(e: PointerEvent) => this.startStroke(section.id, e)}
 				@pointermove=${(e: PointerEvent) => this.extendStroke(section.id, e)}
 				@pointerup=${(e: PointerEvent) => this.finishStroke(section.id, e)}
@@ -207,54 +211,54 @@ export class WebwriterAppletNotes extends Settings(LitElementWw, {
 			${repeat(this.layoutDraft, section => section.id, (section, i) => html`<section class="note">
 				<sl-input size="small" .value=${live(section.title)} @sl-input=${(e: Event) =>
 					this.updateLayout(section.id, { title: (e.currentTarget as SlInput).value })}>
-					${fieldLabel(this.text("Überschrift", "Heading"))}
+					${fieldLabel(this.labels.heading)}
 				</sl-input>
 				<sl-input size="small" .value=${live(section.prompt ?? "")} @sl-input=${(e: Event) =>
 					this.updateLayout(section.id, { prompt: (e.currentTarget as SlInput).value })}>
-					${fieldLabel(this.text("Leitfrage", "Prompt"))}
+					${fieldLabel(this.labels.prompt)}
 				</sl-input>
 				<sl-input size="small"
 					.value=${(section.columns ?? []).join(" | ")} @sl-change=${(e: Event) =>
 						this.updateLayout(section.id, { columns: (e.currentTarget as SlInput).value.split("|").map(x => x.trim()).filter(Boolean) })}>
-					${fieldLabel(this.text("Tabellenspalten (mit | trennen)", "Table columns (separate with |)"))}
+					${fieldLabel(this.labels.columns)}
 				</sl-input>
 				<div class="row-actions">
-					<sl-button size="small" type="button" aria-label=${this.text("Nach oben", "Move up")} ?disabled=${i === 0}
+					<sl-button size="small" type="button" aria-label=${this.labels.moveUp} ?disabled=${i === 0}
 						@click=${() => this.moveSection(i, -1)}>↑</sl-button>
-					<sl-button size="small" type="button" aria-label=${this.text("Nach unten", "Move down")} ?disabled=${i === this.layoutDraft.length - 1}
+					<sl-button size="small" type="button" aria-label=${this.labels.moveDown} ?disabled=${i === this.layoutDraft.length - 1}
 						@click=${() => this.moveSection(i, 1)}>↓</sl-button>
 					<sl-button size="small" type="button" ?disabled=${this.layoutDraft.length <= 1}
-						@click=${() => this.layoutDraft = this.layoutDraft.filter(item => item.id !== section.id)}>${this.text("Entfernen", "Remove")}</sl-button>
+						@click=${() => this.layoutDraft = this.layoutDraft.filter(item => item.id !== section.id)}>${this.labels.remove}</sl-button>
 				</div>
 			</section>`)}
 			<div class="row-actions">
 				<sl-button size="small" type="button" @click=${() => this.layoutDraft = [...this.layoutDraft, {
-					id: crypto.randomUUID(), title: this.text("Neuer Abschnitt", "New section"),
-				}]}>${this.text("Abschnitt hinzufügen", "Add section")}</sl-button>
+					id: crypto.randomUUID(), title: this.labels.newSection,
+				}]}>${this.labels.addSection}</sl-button>
 				<sl-button size="small" type="button" variant="primary" ?disabled=${this.layoutDraft.some(section => !section.title.trim())}
 					@click=${() => {
 						this.templateLayout = JSON.stringify({ base: this.template, sections: this.layoutDraft });
 						this.configuring = false;
-					}}>${this.text("Vorlage speichern", "Save template")}</sl-button>
+					}}>${this.labels.save}</sl-button>
 			</div>`;
 	}
 
 	protected override render() {
-		const title = (presets[this.template] ?? presets.free).name[this.locale === "de" ? 0 : 1];
-		return html`<section class="notes" aria-labelledby="notes-title" contenteditable="false" data-ww-capture-selection="false">
+		const title = this.labels[Object.hasOwn(presets, this.template) ? this.template : "free"];
+		return html`<section class="notes" lang=${this.locale} dir=${textDirection(this.locale)} aria-labelledby="notes-title" contenteditable="false" data-ww-capture-selection="false">
 			<header class="toolbar">
 				<h2 id="notes-title"><sl-tag class="heading-tag" size="small" variant="primary">${title}</sl-tag></h2>
-				${this.configuring ? nothing : html`<sl-button-group label=${this.text("Eingabe", "Input mode")}>
+				${this.configuring ? nothing : html`<sl-button-group label=${this.labels.inputMode}>
 					<sl-button size="small" type="button" variant=${this.ink ? "default" : "primary"} aria-pressed=${!this.ink}
-						@click=${() => { this.drawings.clear(); this.ink = false; }}>${this.text("Tippen", "Type")}</sl-button>
+						@click=${() => { this.drawings.clear(); this.ink = false; }}>${this.labels.type}</sl-button>
 					<sl-button size="small" type="button" variant=${this.ink ? "primary" : "default"} aria-pressed=${this.ink}
-						@click=${() => this.ink = true}>${this.text("Stift", "Pen")}</sl-button>
-					<sl-button class="undo-stroke" size="small" type="button" title=${this.text("Strich zurück", "Undo stroke")}
+						@click=${() => this.ink = true}>${this.labels.pen}</sl-button>
+					<sl-button class="undo-stroke" size="small" type="button" title=${this.labels.undo}
 						?disabled=${!this.ink || !this.lastDrawn} @click=${() => this.undoStroke()}>
 						<svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
 							<path d="M2 6h8a3 3 0 0 1 0 6H8M2 6l3-3M2 6l3 3"/>
 						</svg>
-						<span class="sr-only">${this.text("Strich zurück", "Undo stroke")}</span>
+						<span class="sr-only">${this.labels.undo}</span>
 					</sl-button>
 				</sl-button-group>`}
 				${this.editable ? html`<sl-button size="small" type="button" @click=${() => {
@@ -263,12 +267,11 @@ export class WebwriterAppletNotes extends Settings(LitElementWw, {
 						this.drawings.clear();
 						this.layoutDraft = this.sections;
 					}
-				}}>${this.configuring ? this.text("Abbrechen", "Cancel") : this.text("Vorlage bearbeiten", "Edit template")}</sl-button>` : nothing}
+				}}>${this.configuring ? this.labels.cancel : this.labels.edit}</sl-button>` : nothing}
 			</header>
 			<div class="sections">
 				${this.configuring ? this.renderTemplateEditor() : repeat(this.sections, section => section.id, section => this.renderSection(section))}
-				${this.saveUnavailable && Object.keys(this.draft).length ? html`<p class="status" role="status">${this.text(
-					"Notizen bleiben nur während dieser Sitzung erhalten.", "Notes are kept for this session only.")}</p>` : nothing}
+				${this.saveUnavailable && Object.keys(this.draft).length ? html`<p class="status" role="status">${this.labels.session}</p>` : nothing}
 			</div>
 		</section>`;
 	}
