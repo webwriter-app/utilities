@@ -1,5 +1,5 @@
 <!-- webwriter:metadata:start -->
-[License: MIT](LICENSE) · Version 1.0.0 · `npm install @webwriter/utilities`
+[License: MIT](LICENSE) · Version 1.0.1 · `npm install @webwriter/utilities`
 <!-- webwriter:metadata:end -->
 
 <!-- webwriter:manual:start -->
