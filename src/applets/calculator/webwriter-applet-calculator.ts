@@ -8,7 +8,7 @@ import SlInput from "@shoelace-style/shoelace/dist/components/input/input.compon
 import SlSelect from "@shoelace-style/shoelace/dist/components/select/select.component.js";
 import SlOption from "@shoelace-style/shoelace/dist/components/option/option.component.js";
 import SlTag from "@shoelace-style/shoelace/dist/components/tag/tag.component.js";
-import "@shoelace-style/shoelace/dist/themes/light.css";
+import "@webwriter/lit/shoelace.css";
 import { css, html, nothing, type PropertyValues } from "lit";
 import { customElement, query, state } from "lit/decorators.js";
 import { repeat } from "lit/directives/repeat.js";

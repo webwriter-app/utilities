@@ -7,7 +7,7 @@ import SlInput from "@shoelace-style/shoelace/dist/components/input/input.compon
 import SlSelect from "@shoelace-style/shoelace/dist/components/select/select.component.js";
 import SlOption from "@shoelace-style/shoelace/dist/components/option/option.component.js";
 import SlTag from "@shoelace-style/shoelace/dist/components/tag/tag.component.js";
-import "@shoelace-style/shoelace/dist/themes/light.css";
+import "@webwriter/lit/shoelace.css";
 import { css, html, nothing } from "lit";
 import { customElement, state } from "lit/decorators.js";
 import { repeat } from "lit/directives/repeat.js";
@@ -39,6 +39,11 @@ export class WebwriterAppletDictionary extends LitElementWw {
 		"sl-select": SlSelect, "sl-option": SlOption, "sl-tag": SlTag,
 	};
 	static styles = [appletFrame, fields, css`
+		sl-icon-button::part(base) {
+			box-sizing: border-box;
+			min-inline-size: 24px;
+			min-block-size: 24px;
+		}
 		:host {
 			display: block;
 			inline-size: 13rem;

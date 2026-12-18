@@ -1,1 +1,1 @@
-declare module "@shoelace-style/shoelace/dist/themes/light.css";
+declare module "@webwriter/lit/shoelace.css";

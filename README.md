@@ -1,5 +1,5 @@
 <!-- webwriter:metadata:start -->
-[License: MIT](LICENSE) · Version 1.0.1 · `npm install @webwriter/utilities`
+[License: MIT](LICENSE) · Version 1.1.0 · `npm install @webwriter/utilities`
 <!-- webwriter:metadata:end -->
 
 <!-- webwriter:manual:start -->
@@ -112,4 +112,4 @@ Look up words with the bundled German–English dictionary or an online source.
 <!-- webwriter:reference:end -->
 
 ---
-*Generated with @webwriter/build@1.16.0*
+*Generated with @webwriter/build@2.0.0*
