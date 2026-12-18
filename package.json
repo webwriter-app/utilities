@@ -1,6 +1,6 @@
 {
   "name": "@webwriter/utilities",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "type": "module",
   "description": "Calculate, take notes, and look up words.",
   "license": "MIT",
@@ -16,7 +16,6 @@
     "widget-allows-pointer-input",
     "widget-allows-keyboard-input",
     "widget-allows-touch-input",
-    "widget-configurable",
     "widget-responsive",
     "widget-stateful",
     "widget-standalone",
@@ -149,12 +148,12 @@
   },
   "dependencies": {
     "@shoelace-style/shoelace": "2.20.1",
-    "@webwriter/lit": "3.4.0",
-    "@webwriter/widget": "1.6.0",
+    "@webwriter/lit": "4.0.0",
+    "@webwriter/widget": "2.0.0",
     "lit": "3.3.3"
   },
   "devDependencies": {
-    "@webwriter/build": "1.15.0",
+    "@webwriter/build": "2.0.0",
     "esbuild": "0.28.2",
     "typescript": "7.0.2"
   },
